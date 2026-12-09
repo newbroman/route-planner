@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-time: creates the upload key that signs Play builds of Route Planner.
+# One-time: creates the upload key that signs Play builds of Whichway.
 # Everything goes in ~/keys/route-planner/ (owner-only). Nothing is written
 # anywhere else and the script refuses to replace an existing key.
 set -euo pipefail
@@ -19,7 +19,7 @@ printf '%s' "$PW" > "$DIR/keystore.pass"
 keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias upload \
   -keyalg RSA -keysize 2048 -validity 10000 \
   -storepass:file "$DIR/keystore.pass" \
-  -dname "CN=Route Planner upload key, C=GB" >/dev/null
+  -dname "CN=Whichway upload key, C=GB" >/dev/null
 cat > "$PROPS" <<P
 storeFile=$KS
 storePassword=$PW

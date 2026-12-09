@@ -19,7 +19,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewAssetLoader
 
 /**
- * Wraps the Route Planner web app (bundled in assets/) in a WebView.
+ * Wraps the Whichway web app (bundled in assets/) in a WebView.
  * The page is served from a stable https origin so its saved journeys in
  * localStorage persist. Map tiles, routing and search go to the network.
  */
@@ -72,7 +72,7 @@ class MainActivity : AppCompatActivity() {
             loadWithOverviewMode = true
             cacheMode = WebSettings.LOAD_DEFAULT
             // Map and routing servers ask apps to identify themselves.
-            userAgentString = "$userAgentString RoutePlanner/${BuildConfig.VERSION_NAME} " +
+            userAgentString = "$userAgentString Whichway/${BuildConfig.VERSION_NAME} " +
                 "(+https://github.com/newbroman/route-planner)"
         }
 

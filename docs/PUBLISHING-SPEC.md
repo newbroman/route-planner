@@ -1,4 +1,4 @@
-# Route Planner: spec for promotion and app-store release
+# Whichway (route planner): spec for promotion and app-store release
 
 Written 9 December 2026. Nothing in this document has been built yet. It is a plan to pick up later, written so that each task can be handed to a coding session with no other context.
 
@@ -122,7 +122,7 @@ In priority order. Items marked **(M)** are mechanical and well specified, suita
 - **Method (built 9 Dec 2026):** a Kotlin WebView wrapper in `android/` that bundles the web app into the APK, the same pattern as the Polski wrapper. Package `io.github.newbroman.routeplanner`, targets API 36 (required by Play for new apps since 31 August 2026). See `android/README.md` for build, signing and upload steps. A Trusted Web Activity was the first idea and was dropped: the bundled wrapper needs no `assetlinks.json` entry and matches the existing build habits.
 - **Account:** existing business account, so no 12-tester closed test.
 - **Internal test:** needs only the signed bundle and a tester email list. No listing assets or review.
-- **Before closed, open or production:** Phase 1 done; privacy policy URL; data safety form; content rating; at least two phone screenshots; a 1024 by 500 feature graphic; the 512 icon (exists); short and full descriptions; a final app name.
+- **Before closed, open or production:** Phase 1 done; privacy policy URL; data safety form; content rating; at least two phone screenshots; a 1024 by 500 feature graphic; the 512 icon (exists); short and full descriptions. App name chosen 9 Dec 2026: Whichway (not yet checked for trademark or Play conflicts beyond a quick search).
 - **Signing:** upload key in `~/keys/route-planner/` (owner-only) and KeePassXC, created by `android/setup-key.sh`. Built bundles go to `~/Downloads/apks/`. Play App Signing holds the real app key.
 - **Risk:** Play rejects apps with limited functionality. A working planner with saving should pass; a broken map on review day would not, which is another reason Phase 1 comes before any public track.
 - **Still to verify on a phone:** the wrapper has been compiled and inspected but never run on a device.

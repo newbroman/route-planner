@@ -1,6 +1,6 @@
-# Route Planner
+# Whichway
 
-A single-page driving route planner. Set a start and destination by searching or tapping the map, tap to add points a route must pass through, compare several routes by time and distance, save journeys by name, and hand the chosen route to Google Maps.
+A single-page driving route planner (repo name `route-planner`). Set a start and destination by searching or tapping the map, tap to add points a route must pass through, compare several routes by time and distance, save journeys by name, and hand the chosen route to Google Maps.
 
 Live page: https://newbroman.github.io/route-planner/
 

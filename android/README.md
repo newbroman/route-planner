@@ -1,10 +1,10 @@
-# Route Planner: Android wrapper
+# Whichway: Android wrapper
 
 A small Kotlin app that bundles the web app (`../index.html`, Leaflet and the icons) into the APK and shows it in a WebView, the same pattern as the Polski wrapper. The page is served from the stable origin `https://appassets.androidplatform.net`, so saved journeys in `localStorage` persist. Map tiles, routing and place search need a connection.
 
 - Package: `io.github.newbroman.routeplanner` (debug builds add `.debug` so they install beside the Play build)
 - Targets Android 16 (API 36), which Google Play requires for new apps. Minimum Android 7 (API 24).
-- App name is a working title: change `app_name` in `app/src/main/res/values/strings.xml`.
+- App name: Whichway (`app_name` in `app/src/main/res/values/strings.xml`). The repo, package and key folder keep the original `route-planner` name.
 - `sync-assets.sh` runs before every build and copies the current web app into the APK, so the wrapper cannot ship a stale page. Do not edit `app/src/main/assets/` by hand (it is not in git).
 - Links that leave the app (the Google Maps hand-off, map credits) open in the phone's own apps.
 
