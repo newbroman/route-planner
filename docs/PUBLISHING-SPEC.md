@@ -28,7 +28,7 @@ Written 9 December 2026. Nothing in this document has been built yet. It is a pl
 ### Decided 9 December 2026
 
 - Google Play first. Apple stays parked.
-- Developer account: Play Console shows the `newbroman` account as a **Personal account** (seen 9 Dec 2026), not an organisation account. Its two existing apps are both in closed testing. So the 12-testers-for-14-days closed test probably does apply before production access for this app; confirm in Play Console. Internal testing is not affected.
+- Developer account: the app belongs on the Play account under `hollingham.apps@gmail.com`. On 9 Dec 2026 it was created by mistake on the `newbroman` personal account (under `martin.hollingham@gmail.com`) as package `io.github.newbroman.routeplanner`, with release 1 published to internal testing there. That copy is to be paused or removed. The package was changed to `io.github.newbroman.whichway` so the app can be created afresh on the right account. Check that account's type in Play Console before assuming whether the 12-tester closed test applies.
 - First step is a Play **internal test** (up to 100 invited testers per app, no review wait). At that scale the current free map, routing and search services are acceptable, so Phase 1 is not needed before the internal test. It is still needed before closed, open or production release.
 
 ### Cost of map tiles beyond the free OpenStreetMap servers (checked 9 Dec 2026)
@@ -119,8 +119,8 @@ In priority order. Items marked **(M)** are mechanical and well specified, suita
 
 ### 5.1 Google Play (recommended first)
 
-- **Method (built 9 Dec 2026):** a Kotlin WebView wrapper in `android/` that bundles the web app into the APK, the same pattern as the Polski wrapper. Package `io.github.newbroman.routeplanner`, targets API 36 (required by Play for new apps since 31 August 2026). See `android/README.md` for build, signing and upload steps. A Trusted Web Activity was the first idea and was dropped: the bundled wrapper needs no `assetlinks.json` entry and matches the existing build habits.
-- **Account:** `newbroman`, shown by Play Console as a Personal account. Expect the 12-tester, 14-day closed test before production unless Play Console says otherwise.
+- **Method (built 9 Dec 2026):** a Kotlin WebView wrapper in `android/` that bundles the web app into the APK, the same pattern as the Polski wrapper. Package `io.github.newbroman.whichway`, targets API 36 (required by Play for new apps since 31 August 2026). See `android/README.md` for build, signing and upload steps. A Trusted Web Activity was the first idea and was dropped: the bundled wrapper needs no `assetlinks.json` entry and matches the existing build habits.
+- **Account:** the one under `hollingham.apps@gmail.com` (not `newbroman`). Package `io.github.newbroman.whichway`.
 - **Internal test:** needs only the signed bundle and a tester email list. No listing assets or review.
 - **Before closed, open or production:** Phase 1 done; privacy policy URL; data safety form; content rating; at least two phone screenshots; a 1024 by 500 feature graphic; the 512 icon (exists); short and full descriptions. App name chosen 9 Dec 2026: Whichway (not yet checked for trademark or Play conflicts beyond a quick search).
 - **Signing:** upload key in `~/keys/route-planner/` (owner-only) and KeePassXC, created by `android/setup-key.sh`. Built bundles go to `~/Downloads/apks/`. Play App Signing holds the real app key.

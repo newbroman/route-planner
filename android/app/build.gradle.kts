@@ -17,7 +17,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "io.github.newbroman.routeplanner"
+        applicationId = "io.github.newbroman.whichway"
         minSdk = 24
         targetSdk = 36
         versionCode = 1
