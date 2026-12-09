@@ -7,8 +7,9 @@ Text entered in Play Console on 9 December 2026. Images in this folder are for u
 | `icon-512.png` | App icon |
 | `feature-graphic-1024x500.png` | Feature graphic |
 | `phone-1-compare.png`, `phone-2-shape.png`, `phone-3-saved.png` | Phone screenshots |
+| `whichway-promo.mp4` | Upload to YouTube (public or unlisted, ads off), then paste the YouTube link into Video |
 
-Regenerate the images with `make-images.js` (Playwright; its paths assume the cloud build workspace and need adjusting to run elsewhere).
+Regenerate the images with `make-images.js` (Playwright; its paths assume the cloud build workspace and need adjusting to run elsewhere). The video is made by `make-video.js` filming `video-page.html`, then joined with ffmpeg.
 
 ## Short description
 

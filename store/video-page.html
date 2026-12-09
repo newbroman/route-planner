@@ -1,0 +1,22 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#16233a;color:#fff;font-family:system-ui,"Segoe UI",Roboto,sans-serif}
+#bg{position:absolute;inset:0}
+#phone{position:absolute;left:190px;top:60px;width:474px;height:960px;border-radius:46px;background:#0b1220;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 3px rgba(255,255,255,.10)}
+#phone iframe{position:absolute;left:12px;top:12px;width:450px;height:936px;border:0;border-radius:34px;background:#fff}
+#cap{position:absolute;left:790px;top:0;width:1010px;height:1080px;display:flex;flex-direction:column;justify-content:center}
+#step{font-size:30px;letter-spacing:.14em;text-transform:uppercase;color:#f97316;font-weight:700;margin-bottom:22px}
+#head{font-size:84px;line-height:1.06;font-weight:800;letter-spacing:-1.5px}
+#sub{font-size:38px;line-height:1.35;color:#c9d6ee;margin-top:30px;max-width:900px}
+#tap{position:absolute;width:86px;height:86px;margin:-43px 0 0 -43px;border-radius:50%;border:6px solid #f97316;background:rgba(249,115,22,.25);box-shadow:0 0 0 14px rgba(249,115,22,.15);display:none}
+#card{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#16233a}
+#card .ic{width:260px;height:260px;border-radius:58px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5);border:3px solid rgba(255,255,255,.12)}
+#card h1{font-size:150px;margin:44px 0 0;letter-spacing:-3px;font-weight:800}
+#card p{font-size:46px;color:#c9d6ee;margin:22px 0 0}
+#card small{font-size:32px;color:#8fa3c7;margin-top:34px;display:block}
+</style></head><body>
+<svg id="bg" viewBox="0 0 1920 1080"><path d="M-40 1010 C400 980 700 900 1100 900 S1600 760 1960 600" fill="none" stroke="#3b82f6" stroke-width="12" stroke-linecap="round" opacity=".35"/><path d="M-40 1010 C500 1070 900 1020 1250 960 S1700 900 1960 600" fill="none" stroke="#f97316" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 24" opacity=".55"/></svg>
+<div id="phone"><iframe id="app" src="/route-planner-repo/index.html"></iframe></div>
+<div id="cap"><div id="step"></div><div id="head"></div><div id="sub"></div></div>
+<div id="tap"></div>
+<div id="card"><div class="ic" id="ic"></div><h1>Whichway</h1><p id="cp"></p><small id="cs"></small></div>
+</body></html>
