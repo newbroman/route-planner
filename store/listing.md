@@ -32,6 +32,7 @@ When you have chosen, save the journey by name to bring it up later, or hand the
 • Save journeys by name on your phone
 • Open the chosen route in Google Maps
 • Miles or kilometres, and it works for journeys anywhere in the world
+• In English, French, German, Spanish, Italian, Dutch, Polish and Portuguese
 • No account, no adverts, no tracking
 
 Good to know: journey times do not include live traffic. Maps and routing need an internet connection. Map data © OpenStreetMap contributors.

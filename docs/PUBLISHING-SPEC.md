@@ -161,3 +161,12 @@ Not yet tested by a script: touch dragging of markers, the Google Maps hand-off,
 
 Checked 9 Dec 2026: openrouteservice free limits; Google Play closed-test rule and $25 fee; OpenStreetMap tile policy; OSRM demo server terms; Apple 4.2 rejection pattern.
 Not checked, written from memory: Nominatim limits, Apple's annual fee, Cloudflare Worker free limits, openrouteservice request details, VPS cost, commercial routing prices.
+
+
+## Added in 0.3.0 (9 Dec 2026)
+
+- Drag bar between the map and the routes list on phones: drag down for a full-screen map, up for a full-screen list, tap to hide or show the list. The bar shows the selected route's time and distance.
+- "How to use" screen, shown once on first launch and from a button at the foot of the list.
+- Eight languages: English, French, German, Spanish, Italian, Dutch, Polish, Portuguese. The app follows the device language and has a picker at the foot of the list. Wording lives in `tools/strings.py`; run `python3 tools/build-i18n.py` after editing it.
+- The translations were written by Claude and have not been checked by native speakers.
+- Not translated: the Play store listing, privacy policy and terms of use.

@@ -19,9 +19,23 @@ html,body{margin:0;height:100%;font:15px/1.4 system-ui,-apple-system,"Segoe UI",
 #app{display:flex;flex-direction:column;height:100vh;height:100dvh}
 #map{flex:1 1 50%;min-height:42vh;background:#dde3ea}
 #panel{flex:0 1 auto;max-height:58vh;overflow-y:auto;background:#fff;border-top:1px solid #d5dae1;padding:10px 12px 16px}
+#grip{flex:none;height:34px;display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;border-top:1px solid #d5dae1;cursor:row-resize;touch-action:none;user-select:none;-webkit-user-select:none;position:relative;padding:8px 14px 0;font-size:13px;color:#48525f}
+#grip::before{content:"";position:absolute;top:6px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:#c5ccd6}
+#grip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#grip .sw{width:10px;height:10px;border-radius:3px}
+@media(max-width:819px){
+#app.s-split #panel{border-top:0;padding-top:4px}
+#app.s-map #panel{display:none}
+#app.s-map #map,#app.s-list #panel{flex:1 1 auto;max-height:none}
+#app.s-list #map{display:none}
+#app.s-list #grip{border-top:0;border-bottom:1px solid #d5dae1}
+#app.sized #map{min-height:0}
+#app.sized #panel{flex:none;max-height:none}
+}
 @media(min-width:820px){
+  #grip{display:none}
   #app{flex-direction:row-reverse}
-  #panel{width:370px;max-height:none;height:100%;border-top:0;border-right:1px solid #d5dae1}
+  #panel{width:370px;max-height:none;height:100%!important;border-top:0;border-right:1px solid #d5dae1}
   #map{min-height:0;height:100%}
 }
 button,input,textarea{font:inherit;color:inherit}
@@ -63,10 +77,15 @@ a#gmaps.off{background:#c5ccd6;pointer-events:none}
 #gnote{font-size:12.5px;color:#6a7482;margin:6px 0 0}
 .mk{width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;background:#1c2430}
 .mk.via{width:24px;height:24px;font-size:12px;margin:2px}
-#dlg{position:fixed;inset:0;background:rgba(20,26,34,.5);z-index:2000;display:flex;align-items:flex-end;justify-content:center}
-#dlg[hidden]{display:none}
-#dlg .box{background:#fff;width:100%;max-width:520px;max-height:86vh;overflow-y:auto;border-radius:14px 14px 0 0;padding:14px}
-@media(min-width:820px){#dlg{align-items:center}#dlg .box{border-radius:14px}}
+#dlg,#help{position:fixed;inset:0;background:rgba(20,26,34,.5);z-index:2000;display:flex;align-items:flex-end;justify-content:center}
+#dlg[hidden],#help[hidden]{display:none}
+#dlg .box,#help .box{background:#fff;width:100%;max-width:520px;max-height:86vh;overflow-y:auto;border-radius:14px 14px 0 0;padding:14px}
+@media(min-width:820px){#dlg,#help{align-items:center}#dlg .box,#help .box{border-radius:14px}}
+#helpList{margin:6px 0 10px;padding-left:22px}
+#helpList li{margin-bottom:8px}
+#helpNote{font-size:13px;color:#5b6675;margin:0}
+select{font:inherit;color:inherit;border:1px solid #c5ccd6;background:#fff;border-radius:8px;padding:6px 8px;min-height:36px}
+.foot{margin-top:14px}
 .saved{border:1px solid #d5dae1;border-radius:10px;padding:8px 10px;margin-bottom:6px}
 .saved b{display:block}
 .saved small{color:#5b6675}
@@ -77,40 +96,50 @@ textarea{min-height:70px;font-size:12.5px;font-family:ui-monospace,Menlo,Consola
 <body>
 <div id="app">
   <div id="map"></div>
+  <div id="grip" role="separator" tabindex="0" data-i18n-aria="grip_aria"><span class="sw" id="gripSw"></span><span id="gripText"></span></div>
   <aside id="panel">
     <div class="row">
-      <input type="text" id="planName" placeholder="Name this journey" maxlength="80" aria-label="Journey name">
-      <button id="btnSave" class="primary">Save</button>
+      <input type="text" id="planName" data-i18n-ph="journeyName_ph" maxlength="80" data-i18n-aria="journeyName_aria">
+      <button id="btnSave" class="primary" data-i18n="save"></button>
     </div>
     <div class="row">
-      <button id="btnPlans" style="flex:1">Saved journeys</button>
-      <button id="btnNew" style="flex:1">New journey</button>
+      <button id="btnPlans" style="flex:1" data-i18n="savedJourneys"></button>
+      <button id="btnNew" style="flex:1" data-i18n="newJourney"></button>
     </div>
-    <h2>From and to</h2>
-    <div class="row"><span class="dot">A</span><input type="text" id="qStart" placeholder="Start: search, or tap the map" enterkeyhint="search" aria-label="Start"><button id="goStart">Find</button></div>
+    <h2 data-i18n="fromTo"></h2>
+    <div class="row"><span class="dot">A</span><input type="text" id="qStart" data-i18n-ph="start_ph" enterkeyhint="search" data-i18n-aria="start_aria"><button id="goStart" data-i18n="find"></button></div>
     <div class="results" id="rStart"></div>
-    <div class="row"><span class="dot">B</span><input type="text" id="qEnd" placeholder="Destination: search, or tap the map" enterkeyhint="search" aria-label="Destination"><button id="goEnd">Find</button></div>
+    <div class="row"><span class="dot">B</span><input type="text" id="qEnd" data-i18n-ph="end_ph" enterkeyhint="search" data-i18n-aria="end_aria"><button id="goEnd" data-i18n="find"></button></div>
     <div class="results" id="rEnd"></div>
     <div id="status"></div>
-    <h2 class="withunit"><span>Routes to compare</span><button id="btnUnit" title="Switch between miles and kilometres">miles</button></h2>
+    <h2 class="withunit"><span data-i18n="routesHead"></span><button id="btnUnit" data-i18n-title="unit_title"></button></h2>
     <div id="options"></div>
     <div class="actions">
-      <button id="btnAdd">+ Add route</button>
-      <button id="btnAlt">Suggest alternatives</button>
+      <button id="btnAdd" data-i18n="addRoute"></button>
+      <button id="btnAlt" data-i18n="suggest"></button>
     </div>
-    <a id="gmaps" class="off" target="_blank" rel="noopener">Open selected route in Google Maps</a>
+    <a id="gmaps" class="off" target="_blank" rel="noopener" data-i18n="gmaps"></a>
     <p id="gnote"></p>
+    <div class="row foot"><button id="btnHelp" style="flex:1" data-i18n="help"></button><select id="selLang" data-i18n-aria="lang_aria"></select></div>
   </aside>
 </div>
 
 <div id="dlg" hidden>
   <div class="box">
-    <div class="row"><b style="flex:1;font-size:17px">Saved journeys</b><button id="dlgClose">Close</button></div>
+    <div class="row"><b style="flex:1;font-size:17px" data-i18n="savedJourneys"></b><button id="dlgClose" data-i18n="close"></button></div>
     <div id="savedList"></div>
-    <h2>Move a journey to another device</h2>
-    <div class="row"><button id="btnCopy" style="flex:1">Copy current journey as text</button></div>
-    <textarea id="io" placeholder="Paste journey text here, then press Import" aria-label="Journey text"></textarea>
-    <div class="row" style="margin-top:6px"><button id="btnImport" style="flex:1">Import</button></div>
+    <h2 data-i18n="moveHead"></h2>
+    <div class="row"><button id="btnCopy" style="flex:1" data-i18n="copyBtn"></button></div>
+    <textarea id="io" data-i18n-ph="io_ph" data-i18n-aria="io_aria"></textarea>
+    <div class="row" style="margin-top:6px"><button id="btnImport" style="flex:1" data-i18n="imp"></button></div>
+  </div>
+</div>
+
+<div id="help" hidden>
+  <div class="box">
+    <div class="row"><b style="flex:1;font-size:17px" data-i18n="h_title"></b><button id="helpClose" data-i18n="close"></button></div>
+    <ol id="helpList"></ol>
+    <p id="helpNote" data-i18n="h_note"></p>
   </div>
 </div>
 
@@ -137,8 +166,8 @@ let plan=null, flashTimer=null, flashMsg='';
 function newOption(){
   const used=plan.options.map(o=>o.color), names=plan.options.map(o=>o.name);
   const color=COLORS.find(c=>!used.includes(c))||COLORS[plan.options.length%COLORS.length];
-  let name='Route';
-  for(const l of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){if(!names.includes('Route '+l)){name='Route '+l;break}}
+  let name=t('route');
+  for(const l of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){if(!names.includes(t('route')+' '+l)){name=t('route')+' '+l;break}}
   return {id:uid(),name,color,vias:[],dist:null,dur:null};
 }
 function blankPlan(){
@@ -175,6 +204,37 @@ function guessRegion(){
 }
 const settings=Object.assign({unit:MILE_REGIONS.includes(guessRegion().toUpperCase())?'mi':'km',view:null},store.get(LS_SET)||{});
 function saveSettings(){store.set(LS_SET,JSON.stringify(settings))}
+
+/* ---------- languages (wording is generated from tools/strings.py) ---------- */
+/*I18N-START*/
+const LANGS={"en": "English", "fr": "Français", "de": "Deutsch", "es": "Español", "it": "Italiano", "nl": "Nederlands", "pl": "Polski", "pt": "Português"};
+const I18N={
+en:{"journeyName_ph":"Name this journey","journeyName_aria":"Journey name","save":"Save","savedJourneys":"Saved journeys","newJourney":"New journey","fromTo":"From and to","start_ph":"Start: search, or tap the map","start_aria":"Start","end_ph":"Destination: search, or tap the map","end_aria":"Destination","find":"Find","routesHead":"Routes to compare","unit_title":"Switch between miles and kilometres","miles":"miles","kilometres":"kilometres","addRoute":"+ Add route","suggest":"Suggest alternatives","gmaps":"Open selected route in Google Maps","close":"Close","moveHead":"Move a journey to another device","copyBtn":"Copy current journey as text","io_ph":"Paste journey text here, then press Import","io_aria":"Journey text","imp":"Import","grip_aria":"Drag to resize the map and the routes list. Tap to show or hide the list.","help":"How to use","lang_aria":"Language","route":"Route","removePoint":"Remove this point","maxPoints":"That is the most points one route can have ({0}).","err_noroute":"No drivable route through these points.","err_offline":"You are offline. Routes will be worked out when you reconnect.","err_unreach":"Could not reach the routing service.","needBoth":"Set a start and a destination first.","looking":"Looking for alternatives…","addedAlt":"Alternative routes added: {0}.","noAlt":"No clearly different alternatives found here. Use “+ Add route” and tap the map to shape your own.","searching":"Searching…","noMatches":"No matches. Try a town or postcode.","searchDown":"Search is unavailable. You can tap the map instead.","st_start":"Tap the map, or search above, to set your start (A).","st_end":"Now set your destination (B) the same way.","st_shape":"Tap the map to add a point the selected route must pass through. Drag any marker to move it. Tap a numbered point to remove it.","confirm":"Tap again to confirm","routes":"Routes","noRouteShort":"No route found","routeName_aria":"Route name","fastest":"Fastest","working":"Working out route…","waiting":"Waiting for start and destination","via":"Via points: {0}","duplicate":"Duplicate","clearPoints":"Clear points","tryAgain":"Try again","delete":"Delete","maxRoutes":"That is the most routes one journey can hold ({0}).","g9":"Google Maps takes 9 points at most, so 9 of your {0} are sent. ","gnote":"Times here ignore live traffic. Google Maps treats each point as a stop and may pick slightly different roads between them.","needBothSave":"Set a start and a destination before saving.","to":"{0} to {1}","savedOk":"Saved “{0}” on this device.","saveFail":"This browser would not store the journey. Use “Saved journeys” then “Copy current journey as text” to keep it.","nothingSaved":"Nothing saved on this device yet.","untitled":"Untitled journey","nRoutes":"Routes: {0}","savedOn":"saved {0}","open":"Open","added":"{0} added. Tap the map to send it a different way.","copied":"Copied","selectCopy":"Select the text below and copy it","notJourney":"That text is not a journey","imported":"Journey imported. Press Save to keep it on this device.","h_title":"How to use Whichway","h1":"Set your start (A) and your destination (B): search for a place, or tap the map.","h2":"The fastest drive is drawn on the map, with its time and distance in the list.","h3":"To send the route another way, tap the map where you want it to go. A numbered point appears. Drag it to move it, or tap it to remove it.","h4":"Press “+ Add route” to try a different way, or “Suggest alternatives” to have some proposed. Tap a route in the list to select it.","h5":"The list shows how much longer each route is than the fastest.","h6":"Drag the bar between the map and the list to give either one the whole screen. Tap the bar to hide or show the list.","h7":"Press “Save” to keep the journey on this device. “Saved journeys” opens it again, and can copy it to another device.","h8":"“Open selected route in Google Maps” hands the route over for turn-by-turn directions.","h_note":"Times do not include live traffic."},
+fr:{"journeyName_ph":"Nommez ce trajet","journeyName_aria":"Nom du trajet","save":"Enregistrer","savedJourneys":"Trajets enregistrés","newJourney":"Nouveau trajet","fromTo":"Départ et arrivée","start_ph":"Départ : cherchez ou touchez la carte","start_aria":"Départ","end_ph":"Arrivée : cherchez ou touchez la carte","end_aria":"Arrivée","find":"Chercher","routesHead":"Itinéraires à comparer","unit_title":"Passer des miles aux kilomètres","miles":"miles","kilometres":"kilomètres","addRoute":"+ Ajouter un itinéraire","suggest":"Proposer des variantes","gmaps":"Ouvrir l’itinéraire choisi dans Google Maps","close":"Fermer","moveHead":"Transférer un trajet vers un autre appareil","copyBtn":"Copier le trajet actuel sous forme de texte","io_ph":"Collez ici le texte d’un trajet, puis appuyez sur Importer","io_aria":"Texte du trajet","imp":"Importer","grip_aria":"Faites glisser pour redimensionner la carte et la liste. Touchez pour afficher ou masquer la liste.","help":"Mode d’emploi","lang_aria":"Langue","route":"Itinéraire","removePoint":"Supprimer ce point","maxPoints":"Un itinéraire ne peut pas avoir plus de {0} points.","err_noroute":"Aucun itinéraire routier ne passe par ces points.","err_offline":"Vous êtes hors ligne. Les itinéraires seront calculés au retour de la connexion.","err_unreach":"Service de calcul d’itinéraire injoignable.","needBoth":"Indiquez d’abord un départ et une arrivée.","looking":"Recherche de variantes…","addedAlt":"Variantes ajoutées : {0}.","noAlt":"Aucune variante vraiment différente ici. Utilisez « + Ajouter un itinéraire » et touchez la carte pour tracer la vôtre.","searching":"Recherche…","noMatches":"Aucun résultat. Essayez une ville ou un code postal.","searchDown":"La recherche est indisponible. Vous pouvez toucher la carte.","st_start":"Touchez la carte, ou cherchez ci-dessus, pour fixer le départ (A).","st_end":"Fixez maintenant l’arrivée (B) de la même façon.","st_shape":"Touchez la carte pour ajouter un point par lequel l’itinéraire choisi doit passer. Faites glisser un repère pour le déplacer. Touchez un point numéroté pour le supprimer.","confirm":"Touchez encore pour confirmer","routes":"Itinéraires","noRouteShort":"Aucun itinéraire","routeName_aria":"Nom de l’itinéraire","fastest":"Le plus rapide","working":"Calcul de l’itinéraire…","waiting":"En attente du départ et de l’arrivée","via":"Points de passage : {0}","duplicate":"Dupliquer","clearPoints":"Effacer les points","tryAgain":"Réessayer","delete":"Supprimer","maxRoutes":"Un trajet ne peut pas contenir plus de {0} itinéraires.","g9":"Google Maps accepte 9 points au maximum : 9 de vos {0} points sont envoyés. ","gnote":"Les durées ne tiennent pas compte du trafic. Google Maps traite chaque point comme une étape et peut choisir des routes légèrement différentes entre eux.","needBothSave":"Indiquez un départ et une arrivée avant d’enregistrer.","to":"{0} – {1}","savedOk":"« {0} » enregistré sur cet appareil.","saveFail":"Ce navigateur n’a pas pu enregistrer le trajet. Utilisez « Trajets enregistrés » puis « Copier le trajet actuel sous forme de texte » pour le conserver.","nothingSaved":"Rien n’est encore enregistré sur cet appareil.","untitled":"Trajet sans nom","nRoutes":"Itinéraires : {0}","savedOn":"enregistré le {0}","open":"Ouvrir","added":"{0} ajouté. Touchez la carte pour le faire passer ailleurs.","copied":"Copié","selectCopy":"Sélectionnez le texte ci-dessous et copiez-le","notJourney":"Ce texte n’est pas un trajet","imported":"Trajet importé. Appuyez sur Enregistrer pour le garder sur cet appareil.","h_title":"Comment utiliser Whichway","h1":"Fixez le départ (A) et l’arrivée (B) : cherchez un lieu ou touchez la carte.","h2":"Le trajet le plus rapide s’affiche sur la carte, avec sa durée et sa distance dans la liste.","h3":"Pour faire passer l’itinéraire ailleurs, touchez la carte à l’endroit voulu. Un point numéroté apparaît. Faites-le glisser pour le déplacer, ou touchez-le pour le supprimer.","h4":"Appuyez sur « + Ajouter un itinéraire » pour essayer un autre chemin, ou sur « Proposer des variantes ». Touchez un itinéraire dans la liste pour le choisir.","h5":"La liste indique de combien chaque itinéraire est plus long que le plus rapide.","h6":"Faites glisser la barre entre la carte et la liste pour donner tout l’écran à l’une ou à l’autre. Touchez la barre pour masquer ou afficher la liste.","h7":"Appuyez sur « Enregistrer » pour garder le trajet sur cet appareil. « Trajets enregistrés » permet de le rouvrir et de le copier vers un autre appareil.","h8":"« Ouvrir l’itinéraire choisi dans Google Maps » transmet l’itinéraire pour le guidage pas à pas.","h_note":"Les durées ne tiennent pas compte du trafic."},
+de:{"journeyName_ph":"Fahrt benennen","journeyName_aria":"Name der Fahrt","save":"Speichern","savedJourneys":"Gespeicherte Fahrten","newJourney":"Neue Fahrt","fromTo":"Start und Ziel","start_ph":"Start: suchen oder Karte antippen","start_aria":"Start","end_ph":"Ziel: suchen oder Karte antippen","end_aria":"Ziel","find":"Suchen","routesHead":"Routen im Vergleich","unit_title":"Zwischen Meilen und Kilometern wechseln","miles":"Meilen","kilometres":"Kilometer","addRoute":"+ Route hinzufügen","suggest":"Alternativen vorschlagen","gmaps":"Gewählte Route in Google Maps öffnen","close":"Schließen","moveHead":"Fahrt auf ein anderes Gerät übertragen","copyBtn":"Aktuelle Fahrt als Text kopieren","io_ph":"Text einer Fahrt hier einfügen, dann Importieren drücken","io_aria":"Text der Fahrt","imp":"Importieren","grip_aria":"Ziehen, um Karte und Routenliste zu vergrößern oder zu verkleinern. Antippen, um die Liste ein- oder auszublenden.","help":"Anleitung","lang_aria":"Sprache","route":"Route","removePoint":"Diesen Punkt entfernen","maxPoints":"Eine Route kann höchstens {0} Punkte haben.","err_noroute":"Durch diese Punkte führt keine befahrbare Route.","err_offline":"Sie sind offline. Die Routen werden berechnet, sobald Sie wieder verbunden sind.","err_unreach":"Der Routendienst ist nicht erreichbar.","needBoth":"Legen Sie zuerst Start und Ziel fest.","looking":"Alternativen werden gesucht…","addedAlt":"Alternative Routen hinzugefügt: {0}.","noAlt":"Hier gibt es keine deutlich anderen Alternativen. Nutzen Sie „+ Route hinzufügen“ und tippen Sie auf die Karte, um eine eigene zu formen.","searching":"Suche läuft…","noMatches":"Keine Treffer. Versuchen Sie einen Ort oder eine Postleitzahl.","searchDown":"Die Suche ist nicht verfügbar. Sie können stattdessen die Karte antippen.","st_start":"Tippen Sie auf die Karte oder suchen Sie oben, um den Start (A) festzulegen.","st_end":"Legen Sie nun das Ziel (B) auf dieselbe Weise fest.","st_shape":"Tippen Sie auf die Karte, um einen Punkt hinzuzufügen, über den die gewählte Route führen soll. Ziehen Sie eine Markierung, um sie zu verschieben. Tippen Sie auf einen nummerierten Punkt, um ihn zu entfernen.","confirm":"Zum Bestätigen erneut tippen","routes":"Routen","noRouteShort":"Keine Route gefunden","routeName_aria":"Name der Route","fastest":"Schnellste","working":"Route wird berechnet…","waiting":"Start und Ziel fehlen noch","via":"Zwischenpunkte: {0}","duplicate":"Duplizieren","clearPoints":"Punkte löschen","tryAgain":"Erneut versuchen","delete":"Löschen","maxRoutes":"Eine Fahrt kann höchstens {0} Routen enthalten.","g9":"Google Maps nimmt höchstens 9 Punkte an, daher werden 9 Ihrer {0} Punkte gesendet. ","gnote":"Die Zeiten berücksichtigen keinen Live-Verkehr. Google Maps behandelt jeden Punkt als Zwischenstopp und wählt dazwischen eventuell etwas andere Straßen.","needBothSave":"Legen Sie vor dem Speichern Start und Ziel fest.","to":"{0} – {1}","savedOk":"„{0}“ auf diesem Gerät gespeichert.","saveFail":"Dieser Browser konnte die Fahrt nicht speichern. Nutzen Sie „Gespeicherte Fahrten“ und dann „Aktuelle Fahrt als Text kopieren“, um sie zu behalten.","nothingSaved":"Auf diesem Gerät ist noch nichts gespeichert.","untitled":"Fahrt ohne Namen","nRoutes":"Routen: {0}","savedOn":"gespeichert am {0}","open":"Öffnen","added":"{0} hinzugefügt. Tippen Sie auf die Karte, um sie anders zu führen.","copied":"Kopiert","selectCopy":"Markieren Sie den Text unten und kopieren Sie ihn","notJourney":"Dieser Text ist keine Fahrt","imported":"Fahrt importiert. Drücken Sie Speichern, um sie auf diesem Gerät zu behalten.","h_title":"So funktioniert Whichway","h1":"Legen Sie Start (A) und Ziel (B) fest: Suchen Sie einen Ort oder tippen Sie auf die Karte.","h2":"Die schnellste Strecke erscheint auf der Karte, mit Zeit und Entfernung in der Liste.","h3":"Um die Route anders zu führen, tippen Sie auf die Karte, wo sie entlangführen soll. Ein nummerierter Punkt erscheint. Ziehen Sie ihn, um ihn zu verschieben, oder tippen Sie ihn an, um ihn zu entfernen.","h4":"Drücken Sie „+ Route hinzufügen“, um einen anderen Weg zu probieren, oder „Alternativen vorschlagen“. Tippen Sie in der Liste auf eine Route, um sie auszuwählen.","h5":"Die Liste zeigt, wie viel länger jede Route ist als die schnellste.","h6":"Ziehen Sie die Leiste zwischen Karte und Liste, um einer von beiden den ganzen Bildschirm zu geben. Tippen Sie auf die Leiste, um die Liste aus- oder einzublenden.","h7":"Drücken Sie „Speichern“, um die Fahrt auf diesem Gerät zu behalten. Über „Gespeicherte Fahrten“ öffnen Sie sie wieder oder kopieren sie auf ein anderes Gerät.","h8":"„Gewählte Route in Google Maps öffnen“ übergibt die Route für die Navigation.","h_note":"Die Zeiten berücksichtigen keinen Live-Verkehr."},
+es:{"journeyName_ph":"Pon nombre a este viaje","journeyName_aria":"Nombre del viaje","save":"Guardar","savedJourneys":"Viajes guardados","newJourney":"Nuevo viaje","fromTo":"Origen y destino","start_ph":"Origen: busca o toca el mapa","start_aria":"Origen","end_ph":"Destino: busca o toca el mapa","end_aria":"Destino","find":"Buscar","routesHead":"Rutas para comparar","unit_title":"Cambiar entre millas y kilómetros","miles":"millas","kilometres":"kilómetros","addRoute":"+ Añadir ruta","suggest":"Sugerir alternativas","gmaps":"Abrir la ruta elegida en Google Maps","close":"Cerrar","moveHead":"Pasar un viaje a otro dispositivo","copyBtn":"Copiar el viaje actual como texto","io_ph":"Pega aquí el texto de un viaje y pulsa Importar","io_aria":"Texto del viaje","imp":"Importar","grip_aria":"Arrastra para cambiar el tamaño del mapa y de la lista. Toca para mostrar u ocultar la lista.","help":"Cómo se usa","lang_aria":"Idioma","route":"Ruta","removePoint":"Quitar este punto","maxPoints":"Una ruta no puede tener más de {0} puntos.","err_noroute":"No hay ruta en coche que pase por estos puntos.","err_offline":"Estás sin conexión. Las rutas se calcularán cuando vuelvas a conectarte.","err_unreach":"No se pudo contactar con el servicio de rutas.","needBoth":"Primero indica un origen y un destino.","looking":"Buscando alternativas…","addedAlt":"Rutas alternativas añadidas: {0}.","noAlt":"Aquí no hay alternativas claramente distintas. Usa «+ Añadir ruta» y toca el mapa para trazar la tuya.","searching":"Buscando…","noMatches":"Sin resultados. Prueba con una localidad o un código postal.","searchDown":"La búsqueda no está disponible. Puedes tocar el mapa.","st_start":"Toca el mapa, o busca arriba, para fijar el origen (A).","st_end":"Ahora fija el destino (B) de la misma forma.","st_shape":"Toca el mapa para añadir un punto por el que debe pasar la ruta elegida. Arrastra cualquier marcador para moverlo. Toca un punto numerado para quitarlo.","confirm":"Toca otra vez para confirmar","routes":"Rutas","noRouteShort":"No se encontró ruta","routeName_aria":"Nombre de la ruta","fastest":"La más rápida","working":"Calculando la ruta…","waiting":"Falta el origen y el destino","via":"Puntos de paso: {0}","duplicate":"Duplicar","clearPoints":"Borrar puntos","tryAgain":"Reintentar","delete":"Eliminar","maxRoutes":"Un viaje no puede tener más de {0} rutas.","g9":"Google Maps admite 9 puntos como máximo, así que se envían 9 de tus {0}. ","gnote":"Los tiempos no tienen en cuenta el tráfico. Google Maps trata cada punto como una parada y puede elegir carreteras algo distintas entre ellos.","needBothSave":"Indica un origen y un destino antes de guardar.","to":"{0} – {1}","savedOk":"«{0}» guardado en este dispositivo.","saveFail":"Este navegador no pudo guardar el viaje. Usa «Viajes guardados» y después «Copiar el viaje actual como texto» para conservarlo.","nothingSaved":"Todavía no hay nada guardado en este dispositivo.","untitled":"Viaje sin nombre","nRoutes":"Rutas: {0}","savedOn":"guardado el {0}","open":"Abrir","added":"{0} añadida. Toca el mapa para llevarla por otro camino.","copied":"Copiado","selectCopy":"Selecciona el texto de abajo y cópialo","notJourney":"Ese texto no es un viaje","imported":"Viaje importado. Pulsa Guardar para conservarlo en este dispositivo.","h_title":"Cómo usar Whichway","h1":"Fija el origen (A) y el destino (B): busca un lugar o toca el mapa.","h2":"El trayecto más rápido aparece en el mapa, con su tiempo y su distancia en la lista.","h3":"Para llevar la ruta por otro camino, toca el mapa donde quieras que pase. Aparece un punto numerado. Arrástralo para moverlo o tócalo para quitarlo.","h4":"Pulsa «+ Añadir ruta» para probar otro camino, o «Sugerir alternativas» para que se propongan algunas. Toca una ruta de la lista para elegirla.","h5":"La lista muestra cuánto más larga es cada ruta que la más rápida.","h6":"Arrastra la barra que hay entre el mapa y la lista para dar toda la pantalla a uno u otra. Toca la barra para ocultar o mostrar la lista.","h7":"Pulsa «Guardar» para conservar el viaje en este dispositivo. «Viajes guardados» lo vuelve a abrir y permite copiarlo a otro dispositivo.","h8":"«Abrir la ruta elegida en Google Maps» pasa la ruta para la navegación paso a paso.","h_note":"Los tiempos no incluyen el tráfico."},
+it:{"journeyName_ph":"Dai un nome a questo viaggio","journeyName_aria":"Nome del viaggio","save":"Salva","savedJourneys":"Viaggi salvati","newJourney":"Nuovo viaggio","fromTo":"Partenza e arrivo","start_ph":"Partenza: cerca o tocca la mappa","start_aria":"Partenza","end_ph":"Arrivo: cerca o tocca la mappa","end_aria":"Arrivo","find":"Cerca","routesHead":"Percorsi da confrontare","unit_title":"Passa da miglia a chilometri","miles":"miglia","kilometres":"chilometri","addRoute":"+ Aggiungi percorso","suggest":"Suggerisci alternative","gmaps":"Apri il percorso scelto in Google Maps","close":"Chiudi","moveHead":"Sposta un viaggio su un altro dispositivo","copyBtn":"Copia il viaggio attuale come testo","io_ph":"Incolla qui il testo di un viaggio, poi premi Importa","io_aria":"Testo del viaggio","imp":"Importa","grip_aria":"Trascina per ridimensionare la mappa e l’elenco. Tocca per mostrare o nascondere l’elenco.","help":"Come si usa","lang_aria":"Lingua","route":"Percorso","removePoint":"Rimuovi questo punto","maxPoints":"Un percorso non può avere più di {0} punti.","err_noroute":"Nessun percorso in auto passa per questi punti.","err_offline":"Sei offline. I percorsi saranno calcolati quando tornerai online.","err_unreach":"Impossibile raggiungere il servizio di calcolo dei percorsi.","needBoth":"Imposta prima una partenza e un arrivo.","looking":"Ricerca di alternative…","addedAlt":"Percorsi alternativi aggiunti: {0}.","noAlt":"Qui non ci sono alternative davvero diverse. Usa «+ Aggiungi percorso» e tocca la mappa per disegnare il tuo.","searching":"Ricerca…","noMatches":"Nessun risultato. Prova con una città o un CAP.","searchDown":"La ricerca non è disponibile. Puoi toccare la mappa.","st_start":"Tocca la mappa, o cerca qui sopra, per impostare la partenza (A).","st_end":"Ora imposta l’arrivo (B) allo stesso modo.","st_shape":"Tocca la mappa per aggiungere un punto da cui il percorso scelto deve passare. Trascina un segnaposto per spostarlo. Tocca un punto numerato per rimuoverlo.","confirm":"Tocca di nuovo per confermare","routes":"Percorsi","noRouteShort":"Nessun percorso trovato","routeName_aria":"Nome del percorso","fastest":"Il più veloce","working":"Calcolo del percorso…","waiting":"In attesa di partenza e arrivo","via":"Punti di passaggio: {0}","duplicate":"Duplica","clearPoints":"Cancella punti","tryAgain":"Riprova","delete":"Elimina","maxRoutes":"Un viaggio non può contenere più di {0} percorsi.","g9":"Google Maps accetta al massimo 9 punti, quindi ne vengono inviati 9 dei tuoi {0}. ","gnote":"I tempi non tengono conto del traffico. Google Maps considera ogni punto una tappa e può scegliere strade leggermente diverse tra l’uno e l’altro.","needBothSave":"Imposta una partenza e un arrivo prima di salvare.","to":"{0} – {1}","savedOk":"«{0}» salvato su questo dispositivo.","saveFail":"Questo browser non ha potuto salvare il viaggio. Usa «Viaggi salvati» e poi «Copia il viaggio attuale come testo» per conservarlo.","nothingSaved":"Non c’è ancora nulla di salvato su questo dispositivo.","untitled":"Viaggio senza nome","nRoutes":"Percorsi: {0}","savedOn":"salvato il {0}","open":"Apri","added":"{0} aggiunto. Tocca la mappa per farlo passare altrove.","copied":"Copiato","selectCopy":"Seleziona il testo qui sotto e copialo","notJourney":"Questo testo non è un viaggio","imported":"Viaggio importato. Premi Salva per conservarlo su questo dispositivo.","h_title":"Come usare Whichway","h1":"Imposta la partenza (A) e l’arrivo (B): cerca un luogo o tocca la mappa.","h2":"Il tragitto più veloce compare sulla mappa, con tempo e distanza nell’elenco.","h3":"Per far passare il percorso altrove, tocca la mappa nel punto desiderato. Compare un punto numerato. Trascinalo per spostarlo o toccalo per rimuoverlo.","h4":"Premi «+ Aggiungi percorso» per provare un’altra strada, oppure «Suggerisci alternative». Tocca un percorso nell’elenco per sceglierlo.","h5":"L’elenco mostra quanto ogni percorso è più lungo del più veloce.","h6":"Trascina la barra tra la mappa e l’elenco per dare tutto lo schermo all’una o all’altro. Tocca la barra per nascondere o mostrare l’elenco.","h7":"Premi «Salva» per conservare il viaggio su questo dispositivo. «Viaggi salvati» lo riapre e permette di copiarlo su un altro dispositivo.","h8":"«Apri il percorso scelto in Google Maps» passa il percorso al navigatore.","h_note":"I tempi non includono il traffico."},
+nl:{"journeyName_ph":"Geef deze rit een naam","journeyName_aria":"Naam van de rit","save":"Opslaan","savedJourneys":"Opgeslagen ritten","newJourney":"Nieuwe rit","fromTo":"Van en naar","start_ph":"Vertrek: zoek of tik op de kaart","start_aria":"Vertrek","end_ph":"Bestemming: zoek of tik op de kaart","end_aria":"Bestemming","find":"Zoek","routesHead":"Routes om te vergelijken","unit_title":"Wissel tussen mijlen en kilometers","miles":"mijlen","kilometres":"kilometers","addRoute":"+ Route toevoegen","suggest":"Alternatieven voorstellen","gmaps":"Gekozen route openen in Google Maps","close":"Sluiten","moveHead":"Een rit naar een ander apparaat overzetten","copyBtn":"Huidige rit als tekst kopiëren","io_ph":"Plak hier de tekst van een rit en druk op Importeren","io_aria":"Tekst van de rit","imp":"Importeren","grip_aria":"Sleep om de kaart en de lijst groter of kleiner te maken. Tik om de lijst te tonen of te verbergen.","help":"Uitleg","lang_aria":"Taal","route":"Route","removePoint":"Dit punt verwijderen","maxPoints":"Een route kan niet meer dan {0} punten hebben.","err_noroute":"Er is geen autoroute langs deze punten.","err_offline":"Je bent offline. De routes worden berekend zodra je weer verbinding hebt.","err_unreach":"De routedienst is niet bereikbaar.","needBoth":"Kies eerst een vertrekpunt en een bestemming.","looking":"Alternatieven zoeken…","addedAlt":"Alternatieve routes toegevoegd: {0}.","noAlt":"Hier zijn geen duidelijk andere alternatieven. Gebruik “+ Route toevoegen” en tik op de kaart om er zelf een te maken.","searching":"Zoeken…","noMatches":"Niets gevonden. Probeer een plaats of postcode.","searchDown":"Zoeken is niet beschikbaar. Je kunt ook op de kaart tikken.","st_start":"Tik op de kaart, of zoek hierboven, om je vertrekpunt (A) te kiezen.","st_end":"Kies nu op dezelfde manier je bestemming (B).","st_shape":"Tik op de kaart om een punt toe te voegen waar de gekozen route langs moet. Sleep een markering om die te verplaatsen. Tik op een genummerd punt om het te verwijderen.","confirm":"Tik nogmaals om te bevestigen","routes":"Routes","noRouteShort":"Geen route gevonden","routeName_aria":"Naam van de route","fastest":"Snelste","working":"Route berekenen…","waiting":"Wacht op vertrek en bestemming","via":"Tussenpunten: {0}","duplicate":"Dupliceren","clearPoints":"Punten wissen","tryAgain":"Opnieuw proberen","delete":"Verwijderen","maxRoutes":"Een rit kan niet meer dan {0} routes bevatten.","g9":"Google Maps accepteert hooguit 9 punten, dus 9 van je {0} punten worden verstuurd. ","gnote":"De tijden houden geen rekening met actueel verkeer. Google Maps ziet elk punt als een tussenstop en kan daartussen iets andere wegen kiezen.","needBothSave":"Kies een vertrekpunt en een bestemming voordat je opslaat.","to":"{0} – {1}","savedOk":"“{0}” opgeslagen op dit apparaat.","saveFail":"Deze browser kon de rit niet opslaan. Gebruik “Opgeslagen ritten” en dan “Huidige rit als tekst kopiëren” om hem te bewaren.","nothingSaved":"Er is nog niets opgeslagen op dit apparaat.","untitled":"Naamloze rit","nRoutes":"Routes: {0}","savedOn":"opgeslagen op {0}","open":"Openen","added":"{0} toegevoegd. Tik op de kaart om hem anders te laten lopen.","copied":"Gekopieerd","selectCopy":"Selecteer de tekst hieronder en kopieer die","notJourney":"Die tekst is geen rit","imported":"Rit geïmporteerd. Druk op Opslaan om hem op dit apparaat te bewaren.","h_title":"Zo gebruik je Whichway","h1":"Kies je vertrekpunt (A) en je bestemming (B): zoek een plaats of tik op de kaart.","h2":"De snelste rit verschijnt op de kaart, met tijd en afstand in de lijst.","h3":"Wil je de route anders laten lopen, tik dan op de kaart waar hij langs moet. Er verschijnt een genummerd punt. Sleep het om het te verplaatsen, of tik erop om het te verwijderen.","h4":"Druk op “+ Route toevoegen” om een andere weg te proberen, of op “Alternatieven voorstellen”. Tik op een route in de lijst om die te kiezen.","h5":"De lijst laat zien hoeveel langer elke route is dan de snelste.","h6":"Sleep de balk tussen de kaart en de lijst om een van beide het hele scherm te geven. Tik op de balk om de lijst te verbergen of te tonen.","h7":"Druk op “Opslaan” om de rit op dit apparaat te bewaren. Met “Opgeslagen ritten” open je hem weer of kopieer je hem naar een ander apparaat.","h8":"“Gekozen route openen in Google Maps” geeft de route door voor navigatie.","h_note":"De tijden zijn zonder actueel verkeer."},
+pl:{"journeyName_ph":"Nazwij tę podróż","journeyName_aria":"Nazwa podróży","save":"Zapisz","savedJourneys":"Zapisane podróże","newJourney":"Nowa podróż","fromTo":"Skąd i dokąd","start_ph":"Start: wyszukaj lub dotknij mapy","start_aria":"Start","end_ph":"Cel: wyszukaj lub dotknij mapy","end_aria":"Cel","find":"Szukaj","routesHead":"Trasy do porównania","unit_title":"Przełącz między milami a kilometrami","miles":"mile","kilometres":"kilometry","addRoute":"+ Dodaj trasę","suggest":"Zaproponuj inne trasy","gmaps":"Otwórz wybraną trasę w Mapach Google","close":"Zamknij","moveHead":"Przenieś podróż na inne urządzenie","copyBtn":"Skopiuj bieżącą podróż jako tekst","io_ph":"Wklej tutaj tekst podróży, a potem naciśnij Importuj","io_aria":"Tekst podróży","imp":"Importuj","grip_aria":"Przeciągnij, aby zmienić rozmiar mapy i listy tras. Dotknij, aby pokazać lub ukryć listę.","help":"Jak korzystać","lang_aria":"Język","route":"Trasa","removePoint":"Usuń ten punkt","maxPoints":"Jedna trasa może mieć najwyżej {0} punktów.","err_noroute":"Przez te punkty nie prowadzi żadna trasa samochodowa.","err_offline":"Jesteś offline. Trasy zostaną wyznaczone po przywróceniu połączenia.","err_unreach":"Nie udało się połączyć z usługą wyznaczania tras.","needBoth":"Najpierw ustaw start i cel.","looking":"Szukam innych tras…","addedAlt":"Dodane trasy alternatywne: {0}.","noAlt":"Nie ma tu wyraźnie innych tras. Użyj „+ Dodaj trasę” i dotknij mapy, aby wytyczyć własną.","searching":"Szukam…","noMatches":"Brak wyników. Spróbuj wpisać miejscowość lub kod pocztowy.","searchDown":"Wyszukiwanie jest niedostępne. Możesz zamiast tego dotknąć mapy.","st_start":"Dotknij mapy lub wyszukaj powyżej, aby ustawić start (A).","st_end":"Teraz w ten sam sposób ustaw cel (B).","st_shape":"Dotknij mapy, aby dodać punkt, przez który ma prowadzić wybrana trasa. Przeciągnij znacznik, aby go przesunąć. Dotknij numerowanego punktu, aby go usunąć.","confirm":"Dotknij ponownie, aby potwierdzić","routes":"Trasy","noRouteShort":"Nie znaleziono trasy","routeName_aria":"Nazwa trasy","fastest":"Najszybsza","working":"Wyznaczam trasę…","waiting":"Czekam na start i cel","via":"Punkty pośrednie: {0}","duplicate":"Duplikuj","clearPoints":"Usuń punkty","tryAgain":"Spróbuj ponownie","delete":"Usuń","maxRoutes":"Jedna podróż może zawierać najwyżej {0} tras.","g9":"Mapy Google przyjmują najwyżej 9 punktów, więc wysyłanych jest 9 z Twoich {0}. ","gnote":"Czasy nie uwzględniają bieżącego ruchu. Mapy Google traktują każdy punkt jako postój i mogą wybrać między nimi nieco inne drogi.","needBothSave":"Przed zapisaniem ustaw start i cel.","to":"{0} – {1}","savedOk":"Zapisano „{0}” na tym urządzeniu.","saveFail":"Ta przeglądarka nie mogła zapisać podróży. Użyj „Zapisane podróże”, a potem „Skopiuj bieżącą podróż jako tekst”, aby ją zachować.","nothingSaved":"Na tym urządzeniu nic jeszcze nie zapisano.","untitled":"Podróż bez nazwy","nRoutes":"Trasy: {0}","savedOn":"zapisano {0}","open":"Otwórz","added":"Dodano: {0}. Dotknij mapy, aby poprowadzić ją inaczej.","copied":"Skopiowano","selectCopy":"Zaznacz tekst poniżej i skopiuj go","notJourney":"Ten tekst nie jest podróżą","imported":"Podróż zaimportowana. Naciśnij Zapisz, aby zachować ją na tym urządzeniu.","h_title":"Jak korzystać z Whichway","h1":"Ustaw start (A) i cel (B): wyszukaj miejsce lub dotknij mapy.","h2":"Najszybszy przejazd pojawi się na mapie, a jego czas i odległość na liście.","h3":"Aby poprowadzić trasę inaczej, dotknij mapy w miejscu, przez które ma przebiegać. Pojawi się numerowany punkt. Przeciągnij go, aby go przesunąć, albo dotknij, aby go usunąć.","h4":"Naciśnij „+ Dodaj trasę”, aby wypróbować inną drogę, albo „Zaproponuj inne trasy”. Dotknij trasy na liście, aby ją wybrać.","h5":"Lista pokazuje, o ile każda trasa jest dłuższa od najszybszej.","h6":"Przeciągnij pasek między mapą a listą, aby mapa albo lista zajęła cały ekran. Dotknij paska, aby ukryć lub pokazać listę.","h7":"Naciśnij „Zapisz”, aby zachować podróż na tym urządzeniu. „Zapisane podróże” otwierają ją ponownie i pozwalają skopiować ją na inne urządzenie.","h8":"„Otwórz wybraną trasę w Mapach Google” przekazuje trasę do nawigacji.","h_note":"Czasy nie uwzględniają bieżącego ruchu."},
+pt:{"journeyName_ph":"Dê um nome a esta viagem","journeyName_aria":"Nome da viagem","save":"Guardar","savedJourneys":"Viagens guardadas","newJourney":"Nova viagem","fromTo":"Partida e destino","start_ph":"Partida: pesquise ou toque no mapa","start_aria":"Partida","end_ph":"Destino: pesquise ou toque no mapa","end_aria":"Destino","find":"Procurar","routesHead":"Rotas para comparar","unit_title":"Alternar entre milhas e quilómetros","miles":"milhas","kilometres":"quilómetros","addRoute":"+ Adicionar rota","suggest":"Sugerir alternativas","gmaps":"Abrir a rota escolhida no Google Maps","close":"Fechar","moveHead":"Passar uma viagem para outro dispositivo","copyBtn":"Copiar a viagem atual como texto","io_ph":"Cole aqui o texto de uma viagem e toque em Importar","io_aria":"Texto da viagem","imp":"Importar","grip_aria":"Arraste para redimensionar o mapa e a lista. Toque para mostrar ou ocultar a lista.","help":"Como usar","lang_aria":"Idioma","route":"Rota","removePoint":"Remover este ponto","maxPoints":"Uma rota não pode ter mais de {0} pontos.","err_noroute":"Não há rota de carro que passe por estes pontos.","err_offline":"Está offline. As rotas serão calculadas quando voltar a ter ligação.","err_unreach":"Não foi possível contactar o serviço de rotas.","needBoth":"Defina primeiro uma partida e um destino.","looking":"A procurar alternativas…","addedAlt":"Rotas alternativas adicionadas: {0}.","noAlt":"Não há aqui alternativas claramente diferentes. Use «+ Adicionar rota» e toque no mapa para traçar a sua.","searching":"A procurar…","noMatches":"Sem resultados. Experimente uma localidade ou um código postal.","searchDown":"A pesquisa está indisponível. Pode tocar no mapa.","st_start":"Toque no mapa, ou pesquise acima, para definir a partida (A).","st_end":"Agora defina o destino (B) da mesma forma.","st_shape":"Toque no mapa para adicionar um ponto por onde a rota escolhida deve passar. Arraste um marcador para o mover. Toque num ponto numerado para o remover.","confirm":"Toque de novo para confirmar","routes":"Rotas","noRouteShort":"Nenhuma rota encontrada","routeName_aria":"Nome da rota","fastest":"A mais rápida","working":"A calcular a rota…","waiting":"A aguardar partida e destino","via":"Pontos de passagem: {0}","duplicate":"Duplicar","clearPoints":"Limpar pontos","tryAgain":"Tentar de novo","delete":"Eliminar","maxRoutes":"Uma viagem não pode ter mais de {0} rotas.","g9":"O Google Maps aceita 9 pontos no máximo, por isso são enviados 9 dos seus {0}. ","gnote":"Os tempos não têm em conta o trânsito. O Google Maps trata cada ponto como uma paragem e pode escolher estradas ligeiramente diferentes entre eles.","needBothSave":"Defina uma partida e um destino antes de guardar.","to":"{0} – {1}","savedOk":"«{0}» guardada neste dispositivo.","saveFail":"Este navegador não conseguiu guardar a viagem. Use «Viagens guardadas» e depois «Copiar a viagem atual como texto» para a conservar.","nothingSaved":"Ainda não há nada guardado neste dispositivo.","untitled":"Viagem sem nome","nRoutes":"Rotas: {0}","savedOn":"guardada em {0}","open":"Abrir","added":"{0} adicionada. Toque no mapa para a levar por outro caminho.","copied":"Copiado","selectCopy":"Selecione o texto abaixo e copie-o","notJourney":"Esse texto não é uma viagem","imported":"Viagem importada. Toque em Guardar para a manter neste dispositivo.","h_title":"Como usar o Whichway","h1":"Defina a partida (A) e o destino (B): pesquise um local ou toque no mapa.","h2":"O percurso mais rápido aparece no mapa, com o tempo e a distância na lista.","h3":"Para levar a rota por outro caminho, toque no mapa onde quer que ela passe. Aparece um ponto numerado. Arraste-o para o mover, ou toque nele para o remover.","h4":"Toque em «+ Adicionar rota» para experimentar outro caminho, ou em «Sugerir alternativas». Toque numa rota da lista para a escolher.","h5":"A lista mostra quanto mais longa é cada rota do que a mais rápida.","h6":"Arraste a barra entre o mapa e a lista para dar o ecrã inteiro a um ou a outra. Toque na barra para ocultar ou mostrar a lista.","h7":"Toque em «Guardar» para manter a viagem neste dispositivo. «Viagens guardadas» volta a abri-la e permite copiá-la para outro dispositivo.","h8":"«Abrir a rota escolhida no Google Maps» passa a rota para a navegação.","h_note":"Os tempos não incluem o trânsito."}
+};
+/*I18N-END*/
+function pickLang(){
+  if(I18N[settings.lang]) return settings.lang;
+  for(const l of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'en'])){const c=String(l).slice(0,2).toLowerCase();if(I18N[c]) return c}
+  return 'en';
+}
+let lang=pickLang();
+function t(k,...a){let s=(I18N[lang]&&I18N[lang][k])||I18N.en[k]||k;a.forEach((v,i)=>{s=s.split('{'+i+'}').join(v)});return s}
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-i18n]').forEach(e=>{e.textContent=t(e.dataset.i18n)});
+  document.querySelectorAll('[data-i18n-ph]').forEach(e=>{e.placeholder=t(e.dataset.i18nPh)});
+  document.querySelectorAll('[data-i18n-aria]').forEach(e=>{e.setAttribute('aria-label',t(e.dataset.i18nAria))});
+  document.querySelectorAll('[data-i18n-title]').forEach(e=>{e.title=t(e.dataset.i18nTitle)});
+  const hl=$('helpList');hl.textContent='';
+  for(let i=1;i<=8;i++){const li=document.createElement('li');li.textContent=t('h'+i);hl.appendChild(li)}
+}
 // First view: where the user last looked, else a guess at their part of the world from the device time zone.
 function startView(){
   if(settings.view&&isFinite(settings.view.lat)&&isFinite(settings.view.lng)&&isFinite(settings.view.z)) return [[settings.view.lat,settings.view.lng],settings.view.z];
@@ -197,6 +257,54 @@ const carto=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{
 L.control.layers({'OpenStreetMap':osm,'CARTO Voyager':carto},null,{position:'topright'}).addTo(map);
 const lineLayer=L.layerGroup().addTo(map), markerLayer=L.layerGroup().addTo(map);
 window.addEventListener('resize',()=>map.invalidateSize());
+
+/* ---------- drag handle between map and list (phone layout) ---------- */
+(function(){
+  const app=$('app'), grip=$('grip'), panel=$('panel'), GH=34;
+  function setLayout(state,h){
+    app.classList.remove('s-map','s-split','s-list','sized');
+    app.classList.add('s-'+state);
+    panel.style.height='';
+    if(state==='split'&&h){app.classList.add('sized');panel.style.height=h+'px'}
+    settings.layout=state;if(state==='split')settings.panelH=h||null;saveSettings();
+    setTimeout(()=>map.invalidateSize(),0);
+  }
+  window.setLayout=setLayout;
+  let drag=null;
+  grip.addEventListener('pointerdown',e=>{
+    drag={y:e.clientY,moved:false,from:settings.layout||'split'};
+    try{grip.setPointerCapture(e.pointerId)}catch(_){}
+  });
+  grip.addEventListener('pointermove',e=>{
+    if(!drag) return;
+    if(!drag.moved&&Math.abs(e.clientY-drag.y)<6) return;
+    drag.moved=true;
+    const total=app.clientHeight, h=Math.max(0,Math.min(total-GH,total-e.clientY-GH/2));
+    app.classList.remove('s-map','s-list');app.classList.add('s-split','sized');
+    panel.style.height=h+'px';drag.h=h;
+    map.invalidateSize();
+  });
+  function end(){
+    if(!drag) return;
+    const d=drag;drag=null;
+    if(!d.moved) return setLayout(d.from==='split'?'map':'split',settings.panelH);
+    const total=app.clientHeight-GH;
+    if(d.h<total*0.14) setLayout('map');
+    else if(d.h>total*0.82) setLayout('list');
+    else setLayout('split',Math.round(d.h));
+  }
+  grip.addEventListener('pointerup',end);
+  grip.addEventListener('pointercancel',end);
+  grip.addEventListener('keydown',e=>{
+    const st=settings.layout||'split';
+    if(e.key==='ArrowUp'){e.preventDefault();setLayout(st==='map'?'split':'list',settings.panelH)}
+    else if(e.key==='ArrowDown'){e.preventDefault();setLayout(st==='list'?'split':'map',settings.panelH)}
+    else if(e.key==='Enter'||e.key===' '){e.preventDefault();setLayout(st==='split'?'map':'split',settings.panelH)}
+  });
+  const st=['map','split','list'].includes(settings.layout)?settings.layout:'split';
+  const maxH=window.innerHeight-GH-80;
+  setLayout(st,settings.panelH?Math.min(settings.panelH,maxH):null);
+})();
 
 map.on('click',e=>{
   if(!plan.start) setPoint('start',e.latlng);
@@ -226,7 +334,7 @@ function draw(){
   if(plan.end) pin(plan.end,'B',null,ll=>setPoint('end',ll));
   act.vias.forEach((v,i)=>{
     const b=document.createElement('button');
-    b.textContent='Remove this point';
+    b.textContent=t('removePoint');
     b.onclick=()=>{act.vias.splice(i,1);routeOption(act);changed()};
     pin(v,i+1,act.color,ll=>{v.lat=ll.lat;v.lng=ll.lng;routeOption(act);changed()},b);
   });
@@ -247,7 +355,7 @@ function setPoint(which,ll,label){
 const flat=(a,b)=>{const k=Math.cos((a.lat+b.lat)*Math.PI/360);return Math.hypot(a.lat-b.lat,(a.lng-b.lng)*k)};
 function addVia(ll){
   const o=active();
-  if(o.vias.length>=MAX_VIAS){flash('That is the most points one route can have ('+MAX_VIAS+').');return}
+  if(o.vias.length>=MAX_VIAS){flash(t('maxPoints',MAX_VIAS));return}
   const p={lat:ll.lat,lng:ll.lng}, seq=[plan.start,...o.vias,plan.end];
   let best=0,cost=Infinity;
   for(let i=0;i<seq.length-1;i++){
@@ -303,7 +411,7 @@ function routeOption(o){
     }catch(e){
       if(seq!==o._seq||p!==plan) return;
       o._geom=null;if(e.noRoute)o.dist=o.dur=null;
-      o._err=e.noRoute?'No drivable route through these points.':navigator.onLine===false?'You are offline. Routes will be worked out when you reconnect.':'Could not reach the routing service.';
+      o._err=e.noRoute?'noroute':navigator.onLine===false?'offline':'unreach';
     }
     o._busy=false;persist();render();
   });
@@ -319,8 +427,8 @@ function farthest(g,main){
   return {lat:best[0],lng:best[1]};
 }
 function suggest(){
-  if(!plan.start||!plan.end){flash('Set a start and a destination first.');return}
-  const p=plan;$('btnAlt').disabled=true;flash('Looking for alternatives…');
+  if(!plan.start||!plan.end){flash(t('needBoth'));return}
+  const p=plan;$('btnAlt').disabled=true;flash(t('looking'));
   enqueue(async()=>{
     try{
       const rs=await osrm([p.start,p.end],'&alternatives=3');
@@ -331,10 +439,9 @@ function suggest(){
         const o=newOption();o.vias=[farthest(decode(r.geometry),main)];
         plan.options.push(o);routeOption(o);n++;
       }
-      flash(n?'Added '+n+' alternative route'+(n>1?'s':'')+'.'
-        :'No clearly different alternatives found here. Use "+ Add route" and tap the map to shape your own.');
+      flash(n?t('addedAlt',n):t('noAlt'));
       changed();
-    }catch(e){flash('Could not reach the routing service.')}
+    }catch(e){flash(t('err_unreach'))}
   }).then(()=>{$('btnAlt').disabled=false});
 }
 
@@ -342,7 +449,7 @@ function suggest(){
 const short=s=>s.split(',').slice(0,2).join(',').trim();
 async function reverse(p){
   try{
-    const r=await fetch(GEOCODER+'reverse?format=jsonv2&zoom=16&lat='+p.lat+'&lon='+p.lng);
+    const r=await fetch(GEOCODER+'reverse?format=jsonv2&zoom=16&accept-language='+lang+'&lat='+p.lat+'&lon='+p.lng);
     const j=await r.json();
     if(j&&j.display_name&&(plan.start===p||plan.end===p)){p.label=short(j.display_name);persist();render()}
   }catch(e){}
@@ -350,43 +457,44 @@ async function reverse(p){
 async function search(which){
   const inp=$(which==='start'?'qStart':'qEnd'), box=$(which==='start'?'rStart':'rEnd');
   const q=inp.value.trim(); if(!q) return;
-  box.textContent='Searching…';
+  box.textContent=t('searching');
   try{
     const bb=map.getBounds();
-    const r=await fetch(GEOCODER+'search?format=jsonv2&limit=5&viewbox='+[bb.getWest(),bb.getNorth(),bb.getEast(),bb.getSouth()].map(v=>v.toFixed(3)).join(',')+'&q='+encodeURIComponent(q));
+    const r=await fetch(GEOCODER+'search?format=jsonv2&limit=5&accept-language='+lang+'&viewbox='+[bb.getWest(),bb.getNorth(),bb.getEast(),bb.getSouth()].map(v=>v.toFixed(3)).join(',')+'&q='+encodeURIComponent(q));
     const j=await r.json();
     box.textContent='';
-    if(!Array.isArray(j)||!j.length){box.textContent='No matches. Try a town or postcode.';return}
+    if(!Array.isArray(j)||!j.length){box.textContent=t('noMatches');return}
     for(const it of j){
       const b=document.createElement('button');
       b.textContent=it.display_name;
       b.onclick=()=>{box.textContent='';setPoint(which,{lat:+it.lat,lng:+it.lon},short(it.display_name));fit()};
       box.appendChild(b);
     }
-  }catch(e){box.textContent='Search is unavailable. You can tap the map instead.'}
+  }catch(e){box.textContent=t('searchDown')}
 }
 
 /* ---------- rendering ---------- */
 const fmtDur=s=>{const m=Math.round(s/60);return m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min'};
 const unitLen=()=>settings.unit==='km'?1000:1609.344;
-const fmtDist=m=>{const v=m/unitLen();return (v<100?v.toFixed(1):Math.round(v))+' '+settings.unit};
+const num1=v=>v.toLocaleString(lang,{minimumFractionDigits:1,maximumFractionDigits:1});
+const fmtDist=m=>{const v=m/unitLen();return (v<100?num1(v):Math.round(v).toLocaleString(lang))+' '+settings.unit};
 const label=p=>p?(p.label||p.lat.toFixed(4)+', '+p.lng.toFixed(4)):'';
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 function flash(msg){flashMsg=msg;clearTimeout(flashTimer);flashTimer=setTimeout(()=>{flashMsg='';renderStatus()},6000);renderStatus()}
 function renderStatus(){
   const s=$('status');s.className=flashMsg?'flash':'';
-  s.textContent=flashMsg||(!plan.start?'Tap the map, or search above, to set your start (A).'
-    :!plan.end?'Now set your destination (B) the same way.'
-    :'Tap the map to add a point the selected route must pass through. Drag any marker to move it. Tap a numbered point to remove it.');
+  s.textContent=flashMsg||t(!plan.start?'st_start':!plan.end?'st_end':'st_shape');
 }
 function confirmTap(btn,fn){
   if(btn.dataset.sure){fn();return}
-  const old=btn.textContent;btn.dataset.sure='1';btn.textContent='Tap again to confirm';btn.classList.add('warn');
+  const old=btn.textContent;btn.dataset.sure='1';btn.textContent=t('confirm');btn.classList.add('warn');
   setTimeout(()=>{if(btn.isConnected){delete btn.dataset.sure;btn.textContent=old;btn.classList.remove('warn')}},3000);
 }
 function render(){
   draw();renderStatus();
-  $('btnUnit').textContent=settings.unit==='km'?'kilometres':'miles';
+  $('btnUnit').textContent=t(settings.unit==='km'?'kilometres':'miles');
+  {const a=active();$('gripSw').style.background=a&&a.dur!=null?a.color:'transparent';
+   $('gripText').textContent=a&&a.dur!=null?a.name+' · '+fmtDur(a.dur)+' · '+fmtDist(a.dist):a&&a._err&&plan.start&&plan.end?t('noRouteShort'):t('routes')}
   if(document.activeElement!==$('planName')) $('planName').value=plan.name;
   if(document.activeElement!==$('qStart')) $('qStart').value=label(plan.start);
   if(document.activeElement!==$('qEnd')) $('qEnd').value=label(plan.end);
@@ -399,48 +507,48 @@ function render(){
     const on=o===act, card=el('div','opt'+(on?' on':'')), top=el('div','top');
     const sw=el('span','sw');sw.style.background=o.color;top.appendChild(sw);
     if(on){
-      const nm=el('input','nm');nm.type='text';nm.value=o.name;nm.maxLength=60;nm.setAttribute('aria-label','Route name');
+      const nm=el('input','nm');nm.type='text';nm.value=o.name;nm.maxLength=60;nm.setAttribute('aria-label',t('routeName_aria'));
       nm.onclick=e=>e.stopPropagation();
       nm.oninput=()=>{o.name=nm.value;plan._dirty=true;persist()};
-      nm.onblur=()=>{if(!o.name.trim())o.name='Route';render()};
+      nm.onblur=()=>{if(!o.name.trim())o.name=t('route');render()};
       top.appendChild(nm);
     }else top.appendChild(el('span','nm',o.name));
     if(o.dur!=null) top.appendChild(el('span','fig',fmtDur(o.dur)));
     card.appendChild(top);
     const sub=el('div','sub');
-    if(o._err) sub.appendChild(el('span','err',o._err));
+    if(o._err) sub.appendChild(el('span','err',t('err_'+o._err)));
     else if(o.dur!=null){
       sub.appendChild(el('span','fig',fmtDist(o.dist)));
       if(done.length>1){
-        if(o===fastest) sub.appendChild(el('span','badge','Fastest'));
+        if(o===fastest) sub.appendChild(el('span','badge',t('fastest')));
         else{
           const dm=Math.round((o.dur-fastest.dur)/60), dd=(o.dist-fastest.dist)/unitLen();
-          sub.appendChild(el('span','badge more','+'+dm+' min, '+(dd>=0?'+':'−')+Math.abs(dd).toFixed(1)+' '+settings.unit));
+          sub.appendChild(el('span','badge more','+'+dm+' min, '+(dd>=0?'+':'−')+num1(Math.abs(dd))+' '+settings.unit));
         }
       }
-    }else sub.appendChild(el('span',null,o._busy?'Working out route…':'Waiting for start and destination'));
-    if(o.vias.length) sub.appendChild(el('span',null,'via '+o.vias.length+' point'+(o.vias.length>1?'s':'')));
+    }else sub.appendChild(el('span',null,t(o._busy?'working':'waiting')));
+    if(o.vias.length) sub.appendChild(el('span',null,t('via',o.vias.length)));
     card.appendChild(sub);
     if(on){
       const tools=el('div','tools');
-      const dup=el('button',null,'Duplicate');
+      const dup=el('button',null,t('duplicate'));
       dup.onclick=e=>{e.stopPropagation();
-        if(plan.options.length>=MAX_OPTIONS){flash('That is the most routes one journey can hold ('+MAX_OPTIONS+').');return}
+        if(plan.options.length>=MAX_OPTIONS){flash(t('maxRoutes',MAX_OPTIONS));return}
         const n=newOption();n.vias=o.vias.map(v=>({lat:v.lat,lng:v.lng}));
         plan.options.push(n);plan.activeId=n.id;routeOption(n);changed()};
       tools.appendChild(dup);
       if(o.vias.length){
-        const clr=el('button',null,'Clear points');
+        const clr=el('button',null,t('clearPoints'));
         clr.onclick=e=>{e.stopPropagation();o.vias=[];routeOption(o);changed()};
         tools.appendChild(clr);
       }
       if(o._err&&!o._busy){
-        const re=el('button',null,'Try again');
+        const re=el('button',null,t('tryAgain'));
         re.onclick=e=>{e.stopPropagation();routeOption(o);render()};
         tools.appendChild(re);
       }
       if(plan.options.length>1){
-        const del=el('button',null,'Delete');
+        const del=el('button',null,t('delete'));
         del.onclick=e=>{e.stopPropagation();confirmTap(del,()=>{
           plan.options=plan.options.filter(x=>x!==o);plan.activeId=plan.options[0].id;changed()})};
         tools.appendChild(del);
@@ -460,8 +568,7 @@ function updateGmaps(){
   a.href='https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+f(plan.start)+'&destination='+f(plan.end)
     +(v.length?'&waypoints='+encodeURIComponent(v.map(f).join('|')):'');
   a.className='';
-  note.textContent=(o.vias.length>9?'Google Maps takes 9 points at most, so 9 of your '+o.vias.length+' are sent. ':'')
-    +'Times here ignore live traffic. Google Maps treats each point as a stop and may pick slightly different roads between them.';
+  note.textContent=(o.vias.length>9?t('g9',o.vias.length):'')+t('gnote');
 }
 
 /* ---------- saving ---------- */
@@ -471,25 +578,25 @@ function loadPlan(p){
   persist();render();fit();
 }
 function savePlan(){
-  if(!plan.start||!plan.end){flash('Set a start and a destination before saving.');return}
-  plan.name=$('planName').value.trim()||(label(plan.start)+' to '+label(plan.end)).slice(0,80);
+  if(!plan.start||!plan.end){flash(t('needBothSave'));return}
+  plan.name=$('planName').value.trim()||t('to',label(plan.start),label(plan.end)).slice(0,80);
   plan.saved=Date.now();
   const all=store.get(LS_PLANS)||{};
   all[plan.id]=JSON.parse(clean(plan));
-  if(store.set(LS_PLANS,JSON.stringify(all))){plan._dirty=false;persist();render();flash('Saved "'+plan.name+'" on this device.')}
-  else flash('This browser would not store the journey. Use "Saved journeys" then "Copy current journey as text" to keep it.');
+  if(store.set(LS_PLANS,JSON.stringify(all))){plan._dirty=false;persist();render();flash(t('savedOk',plan.name))}
+  else flash(t('saveFail'));
 }
 function renderSaved(){
   const box=$('savedList'), all=store.get(LS_PLANS)||{};
   const list=Object.values(all).filter(p=>p&&p.id).sort((a,b)=>(b.saved||0)-(a.saved||0));
   box.textContent='';
-  if(!list.length){box.appendChild(el('p',null,'Nothing saved on this device yet.'));return}
+  if(!list.length){box.appendChild(el('p',null,t('nothingSaved')));return}
   for(const p of list){
     const card=el('div','saved');
-    card.appendChild(el('b',null,p.name||'Untitled journey'));
+    card.appendChild(el('b',null,p.name||t('untitled')));
     const n=(p.options||[]).length;
-    card.appendChild(el('small',null,n+' route'+(n===1?'':'s')+(p.saved?' · saved '+new Date(p.saved).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'')));
-    const tools=el('div','tools'), open=el('button','primary','Open'), del=el('button',null,'Delete');
+    card.appendChild(el('small',null,t('nRoutes',n)+(p.saved?' · '+t('savedOn',new Date(p.saved).toLocaleDateString(lang,{day:'numeric',month:'short',year:'numeric'})):'')));
+    const tools=el('div','tools'), open=el('button','primary',t('open')), del=el('button',null,t('delete'));
     open.onclick=()=>{const s=sanitize(p,true);if(s){loadPlan(s);$('dlg').hidden=true}};
     del.onclick=()=>confirmTap(del,()=>{const a=store.get(LS_PLANS)||{};delete a[p.id];store.set(LS_PLANS,JSON.stringify(a));renderSaved()});
     tools.append(open,del);card.appendChild(tools);box.appendChild(card);
@@ -500,16 +607,16 @@ function renderSaved(){
 $('planName').oninput=()=>{plan.name=$('planName').value;plan._dirty=true;persist()};
 $('btnSave').onclick=savePlan;
 $('btnNew').onclick=()=>{
-  const go=()=>{blankPlan();flashMsg='';$('rStart').textContent=$('rEnd').textContent='';persist();render();delete $('btnNew').dataset.sure;$('btnNew').textContent='New journey';$('btnNew').classList.remove('warn')};
+  const go=()=>{blankPlan();flashMsg='';$('rStart').textContent=$('rEnd').textContent='';persist();render();delete $('btnNew').dataset.sure;$('btnNew').textContent=t('newJourney');$('btnNew').classList.remove('warn')};
   if(plan._dirty&&plan.start) confirmTap($('btnNew'),go); else go();
 };
 $('btnPlans').onclick=()=>{renderSaved();$('io').value='';$('dlg').hidden=false};
 $('dlgClose').onclick=()=>{$('dlg').hidden=true};
 $('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').hidden=true};
 $('btnAdd').onclick=()=>{
-  if(plan.options.length>=MAX_OPTIONS){flash('That is the most routes one journey can hold ('+MAX_OPTIONS+').');return}
+  if(plan.options.length>=MAX_OPTIONS){flash(t('maxRoutes',MAX_OPTIONS));return}
   const o=newOption();plan.options.push(o);plan.activeId=o.id;routeOption(o);changed();
-  if(plan.start&&plan.end) flash(o.name+' added. Tap the map to send it a different way.');
+  if(plan.start&&plan.end) flash(t('added',o.name));
 };
 $('btnAlt').onclick=suggest;
 $('btnUnit').onclick=()=>{settings.unit=settings.unit==='km'?'mi':'km';saveSettings();render()};
@@ -519,19 +626,29 @@ $('qStart').onkeydown=e=>{if(e.key==='Enter')search('start')};
 $('qEnd').onkeydown=e=>{if(e.key==='Enter')search('end')};
 $('btnCopy').onclick=async()=>{
   const text=clean(plan);$('io').value=text;
-  try{await navigator.clipboard.writeText(text);$('btnCopy').textContent='Copied'}
-  catch(e){$('io').select();$('btnCopy').textContent='Select the text below and copy it'}
-  setTimeout(()=>{$('btnCopy').textContent='Copy current journey as text'},3000);
+  try{await navigator.clipboard.writeText(text);$('btnCopy').textContent=t('copied')}
+  catch(e){$('io').select();$('btnCopy').textContent=t('selectCopy')}
+  setTimeout(()=>{$('btnCopy').textContent=t('copyBtn')},3000);
 };
 window.addEventListener('online',()=>{plan.options.filter(o=>!o._geom).forEach(routeOption);render()});
 $('btnImport').onclick=()=>{
   let p=null;try{p=sanitize(JSON.parse($('io').value),false)}catch(e){}
-  if(!p||!p.start||!p.end){$('btnImport').textContent='That text is not a journey';setTimeout(()=>{$('btnImport').textContent='Import'},3000);return}
-  loadPlan(p);plan._dirty=true;$('dlg').hidden=true;flash('Journey imported. Press Save to keep it on this device.');
+  if(!p||!p.start||!p.end){$('btnImport').textContent=t('notJourney');setTimeout(()=>{$('btnImport').textContent=t('imp')},3000);return}
+  loadPlan(p);plan._dirty=true;$('dlg').hidden=true;flash(t('imported'));
 };
+
+for(const [c,n] of Object.entries(LANGS)){const o=document.createElement('option');o.value=c;o.textContent=n;$('selLang').appendChild(o)}
+$('selLang').value=lang;
+$('selLang').onchange=()=>{lang=settings.lang=$('selLang').value;saveSettings();flashMsg='';applyLang();render();if(!$('dlg').hidden)renderSaved()};
+function showHelp(){$('help').hidden=false;if(!settings.seenHelp){settings.seenHelp=true;saveSettings()}}
+$('btnHelp').onclick=showHelp;
+$('helpClose').onclick=()=>{$('help').hidden=true};
+$('help').onclick=e=>{if(e.target===$('help'))$('help').hidden=true};
+applyLang();
 
 const cur=sanitize(store.get(LS_CUR),true);
 if(cur) loadPlan(cur); else{blankPlan();render()}
+if(!settings.seenHelp&&!cur) showHelp();
 if('serviceWorker' in navigator&&location.hostname!=='appassets.androidplatform.net') window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 </script>
 </body>
