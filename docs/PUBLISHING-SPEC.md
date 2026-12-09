@@ -28,7 +28,7 @@ Written 9 December 2026. Nothing in this document has been built yet. It is a pl
 ### Decided 9 December 2026
 
 - Google Play first. Apple stays parked.
-- Martin already has a business (organisation) developer account, so the 12-tester closed-test rule for new personal accounts does not apply.
+- Developer account: Play Console shows the `newbroman` account as a **Personal account** (seen 9 Dec 2026), not an organisation account. Its two existing apps are both in closed testing. So the 12-testers-for-14-days closed test probably does apply before production access for this app; confirm in Play Console. Internal testing is not affected.
 - First step is a Play **internal test** (up to 100 invited testers per app, no review wait). At that scale the current free map, routing and search services are acceptable, so Phase 1 is not needed before the internal test. It is still needed before closed, open or production release.
 
 ### Cost of map tiles beyond the free OpenStreetMap servers (checked 9 Dec 2026)
@@ -120,7 +120,7 @@ In priority order. Items marked **(M)** are mechanical and well specified, suita
 ### 5.1 Google Play (recommended first)
 
 - **Method (built 9 Dec 2026):** a Kotlin WebView wrapper in `android/` that bundles the web app into the APK, the same pattern as the Polski wrapper. Package `io.github.newbroman.routeplanner`, targets API 36 (required by Play for new apps since 31 August 2026). See `android/README.md` for build, signing and upload steps. A Trusted Web Activity was the first idea and was dropped: the bundled wrapper needs no `assetlinks.json` entry and matches the existing build habits.
-- **Account:** existing business account, so no 12-tester closed test.
+- **Account:** `newbroman`, shown by Play Console as a Personal account. Expect the 12-tester, 14-day closed test before production unless Play Console says otherwise.
 - **Internal test:** needs only the signed bundle and a tester email list. No listing assets or review.
 - **Before closed, open or production:** Phase 1 done; privacy policy URL; data safety form; content rating; at least two phone screenshots; a 1024 by 500 feature graphic; the 512 icon (exists); short and full descriptions. App name chosen 9 Dec 2026: Whichway (not yet checked for trademark or Play conflicts beyond a quick search).
 - **Signing:** upload key in `~/keys/route-planner/` (owner-only) and KeePassXC, created by `android/setup-key.sh`. Built bundles go to `~/Downloads/apks/`. Play App Signing holds the real app key.
@@ -153,7 +153,7 @@ Not yet tested by a script: touch dragging of markers, the Google Maps hand-off,
 
 1. Phase 1 (provider layer, proxy, new tiles and search). About two or three focused sessions.
 2. Share link, GPX, privacy page, test in CI.
-3. Google Play internal test now (wrapper built); closed or open testing after Phase 1.
+3. Google Play internal test now (wrapper built); closed test (12 testers, 14 days) after Phase 1.
 4. Remaining Phase 2 items, then promotion.
 5. Apple, only if people ask for it.
 
