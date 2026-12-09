@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Route Planner</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1c2430;background:#f4f5f7}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+#map{flex:1 1 50%;min-height:42vh;background:#dde3ea}
+#panel{flex:0 1 auto;max-height:58vh;overflow-y:auto;background:#fff;border-top:1px solid #d5dae1;padding:10px 12px 16px}
+@media(min-width:820px){
+  #app{flex-direction:row-reverse}
+  #panel{width:370px;max-height:none;height:100%;border-top:0;border-right:1px solid #d5dae1}
+  #map{min-height:0;height:100%}
+}
+button,input,textarea{font:inherit;color:inherit}
+button{border:1px solid #c5ccd6;background:#fff;border-radius:8px;padding:7px 11px;cursor:pointer;min-height:36px}
+button:hover{background:#f1f3f6}
+button.primary{background:#1f4fd8;border-color:#1f4fd8;color:#fff}
+button.primary:hover{background:#1a43b8}
+button.warn{background:#b42318;border-color:#b42318;color:#fff}
+button:disabled{opacity:.5;cursor:default}
+input[type=text],textarea{width:100%;border:1px solid #c5ccd6;border-radius:8px;padding:7px 9px;background:#fff;min-height:36px}
+.row{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.row input{flex:1;min-width:0}
+.dot{flex:none;width:26px;height:26px;border-radius:50%;background:#1c2430;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+.results button{display:block;width:100%;text-align:left;border-radius:6px;margin:0 0 4px;font-size:13.5px}
+.results{font-size:13.5px;color:#5b6675;margin:0 0 6px 32px}
+.results:empty{display:none}
+#status{font-size:13.5px;color:#48525f;background:#f1f4f9;border-radius:8px;padding:8px 10px;margin:8px 0}
+#status.flash{background:#fff4d6;color:#5c4400}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:#6a7482;margin:14px 0 6px}
+.opt{border:1px solid #d5dae1;border-radius:10px;padding:8px 10px;margin-bottom:6px;cursor:pointer;background:#fff}
+.opt.on{border-color:#1c2430;box-shadow:0 0 0 1px #1c2430}
+.opt .top{display:flex;align-items:center;gap:8px}
+.sw{flex:none;width:14px;height:14px;border-radius:4px}
+.opt .nm{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.opt input.nm{font-weight:600;min-height:30px;padding:3px 7px}
+.opt .fig{font-variant-numeric:tabular-nums;white-space:nowrap}
+.opt .sub{font-size:13px;color:#5b6675;margin-top:3px;display:flex;gap:8px;flex-wrap:wrap}
+.badge{font-size:12px;border-radius:20px;padding:1px 8px;background:#e3f4e6;color:#17602a;font-weight:600}
+.badge.more{background:#f1f3f6;color:#48525f}
+.err{color:#b42318}
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tools button{font-size:13px;padding:4px 9px;min-height:30px}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.actions button{flex:1}
+a#gmaps{display:block;text-align:center;text-decoration:none;background:#17602a;color:#fff;border-radius:8px;padding:9px;font-weight:600;margin-top:10px}
+a#gmaps.off{background:#c5ccd6;pointer-events:none}
+#gnote{font-size:12.5px;color:#6a7482;margin:6px 0 0}
+.mk{width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;background:#1c2430}
+.mk.via{width:24px;height:24px;font-size:12px;margin:2px}
+#dlg{position:fixed;inset:0;background:rgba(20,26,34,.5);z-index:2000;display:flex;align-items:flex-end;justify-content:center}
+#dlg[hidden]{display:none}
+#dlg .box{background:#fff;width:100%;max-width:520px;max-height:86vh;overflow-y:auto;border-radius:14px 14px 0 0;padding:14px}
+@media(min-width:820px){#dlg{align-items:center}#dlg .box{border-radius:14px}}
+.saved{border:1px solid #d5dae1;border-radius:10px;padding:8px 10px;margin-bottom:6px}
+.saved b{display:block}
+.saved small{color:#5b6675}
+textarea{min-height:70px;font-size:12.5px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.leaflet-container{font:inherit}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="map"></div>
+  <aside id="panel">
+    <div class="row">
+      <input type="text" id="planName" placeholder="Name this journey" maxlength="80" aria-label="Journey name">
+      <button id="btnSave" class="primary">Save</button>
+    </div>
+    <div class="row">
+      <button id="btnPlans" style="flex:1">Saved journeys</button>
+      <button id="btnNew" style="flex:1">New journey</button>
+    </div>
+    <h2>From and to</h2>
+    <div class="row"><span class="dot">A</span><input type="text" id="qStart" placeholder="Start: search, or tap the map" enterkeyhint="search" aria-label="Start"><button id="goStart">Find</button></div>
+    <div class="results" id="rStart"></div>
+    <div class="row"><span class="dot">B</span><input type="text" id="qEnd" placeholder="Destination: search, or tap the map" enterkeyhint="search" aria-label="Destination"><button id="goEnd">Find</button></div>
+    <div class="results" id="rEnd"></div>
+    <div id="status"></div>
+    <h2>Routes to compare</h2>
+    <div id="options"></div>
+    <div class="actions">
+      <button id="btnAdd">+ Add route</button>
+      <button id="btnAlt">Suggest alternatives</button>
+    </div>
+    <a id="gmaps" class="off" target="_blank" rel="noopener">Open selected route in Google Maps</a>
+    <p id="gnote"></p>
+  </aside>
+</div>
+
+<div id="dlg" hidden>
+  <div class="box">
+    <div class="row"><b style="flex:1;font-size:17px">Saved journeys</b><button id="dlgClose">Close</button></div>
+    <div id="savedList"></div>
+    <h2>Move a journey to another device</h2>
+    <div class="row"><button id="btnCopy" style="flex:1">Copy current journey as text</button></div>
+    <textarea id="io" placeholder="Paste journey text here, then press Import" aria-label="Journey text"></textarea>
+    <div class="row" style="margin-top:6px"><button id="btnImport" style="flex:1">Import</button></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+'use strict';
+const ROUTERS=['https://router.project-osrm.org/route/v1/driving/','https://routing.openstreetmap.de/routed-car/route/v1/driving/'];
+const GEOCODER='https://nominatim.openstreetmap.org/';
+const COLORS=['#2563eb','#ea580c','#7c3aed','#0d9488','#db2777','#65a30d','#b45309','#475569'];
+const LS_PLANS='routeplanner.plans.v1', LS_CUR='routeplanner.current.v1';
+const MAX_OPTIONS=8, MAX_VIAS=25;
+const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const store={
+  get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},
+  set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
+};
+const clean=p=>JSON.stringify(p,(k,v)=>k[0]==='_'?undefined:v);
+
+let plan=null, flashTimer=null, flashMsg='';
+
+/* ---------- plan model ---------- */
+function newOption(){
+  const used=plan.options.map(o=>o.color), names=plan.options.map(o=>o.name);
+  const color=COLORS.find(c=>!used.includes(c))||COLORS[plan.options.length%COLORS.length];
+  let name='Route';
+  for(const l of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){if(!names.includes('Route '+l)){name='Route '+l;break}}
+  return {id:uid(),name,color,vias:[],dist:null,dur:null};
+}
+function blankPlan(){
+  plan={id:uid(),name:'',start:null,end:null,options:[],activeId:null,saved:null};
+  const o=newOption(); plan.options.push(o); plan.activeId=o.id;
+}
+function sanitize(p,keepId){
+  if(!p||typeof p!=='object') return null;
+  const pt=x=>x&&isFinite(+x.lat)&&isFinite(+x.lng)&&Math.abs(+x.lat)<=90&&Math.abs(+x.lng)<=180
+    ?{lat:+x.lat,lng:+x.lng,label:typeof x.label==='string'?x.label.slice(0,200):null}:null;
+  const out={id:keepId&&typeof p.id==='string'?p.id:uid(),name:String(p.name||'').slice(0,80),
+    start:pt(p.start),end:pt(p.end),options:[],activeId:null,saved:keepId&&+p.saved||null};
+  (Array.isArray(p.options)?p.options:[]).slice(0,MAX_OPTIONS).forEach((o,i)=>{
+    if(!o||typeof o!=='object') return;
+    out.options.push({id:keepId&&typeof o.id==='string'?o.id:uid(),name:String(o.name||'Route').slice(0,60),
+      color:/^#[0-9a-f]{6}$/i.test(o.color)?o.color:COLORS[i%COLORS.length],
+      vias:(Array.isArray(o.vias)?o.vias:[]).map(pt).filter(Boolean).slice(0,MAX_VIAS),
+      dist:isFinite(+o.dist)&&o.dist!=null?+o.dist:null,dur:isFinite(+o.dur)&&o.dur!=null?+o.dur:null});
+  });
+  if(!out.options.length){const keep=plan;plan=out;out.options.push(newOption());plan=keep}
+  out.activeId=out.options.some(o=>o.id===p.activeId)?p.activeId:out.options[0].id;
+  return out;
+}
+const active=()=>plan.options.find(o=>o.id===plan.activeId)||plan.options[0];
+function persist(){store.set(LS_CUR,clean(plan))}
+function changed(){plan._dirty=true;persist();render()}
+
+/* ---------- map ---------- */
+const map=L.map('map').setView([54.3,-2.8],6);
+const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,
+  attribution:'&copy; OpenStreetMap contributors | Routing: OSRM'}).addTo(map);
+const carto=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:20,subdomains:'abcd',
+  attribution:'&copy; OpenStreetMap contributors &copy; CARTO | Routing: OSRM'});
+L.control.layers({'OpenStreetMap':osm,'CARTO Voyager':carto},null,{position:'topright'}).addTo(map);
+L.control.scale({imperial:true,metric:true}).addTo(map);
+const lineLayer=L.layerGroup().addTo(map), markerLayer=L.layerGroup().addTo(map);
+window.addEventListener('resize',()=>map.invalidateSize());
+
+map.on('click',e=>{
+  if(!plan.start) setPoint('start',e.latlng);
+  else if(!plan.end){setPoint('end',e.latlng);fit()}
+  else addVia(e.latlng);
+});
+
+function pin(p,text,style,onDrag,popup){
+  const m=L.marker([p.lat,p.lng],{draggable:true,autoPan:true,icon:L.divIcon({className:'',
+    html:'<div class="mk'+(style?' via':'')+'"'+(style?' style="background:'+style+'"':'')+'>'+text+'</div>',
+    iconSize:[28,28],iconAnchor:[14,14]})}).addTo(markerLayer);
+  m.on('dragend',()=>onDrag(m.getLatLng()));
+  if(popup) m.bindPopup(popup,{closeButton:false,offset:[0,-8]});
+  return m;
+}
+function draw(){
+  lineLayer.clearLayers(); markerLayer.clearLayers();
+  const act=active();
+  for(const o of plan.options.filter(x=>x!==act).concat([act])){
+    if(!o._geom) continue;
+    const on=o===act;
+    L.polyline(o._geom,{color:'#fff',weight:on?9:7,opacity:on?.95:.7,interactive:false}).addTo(lineLayer);
+    L.polyline(o._geom,{color:o.color,weight:on?5:4,opacity:on?1:.7}).addTo(lineLayer)
+      .on('click',e=>{L.DomEvent.stop(e); if(on) addVia(e.latlng); else setActive(o.id)});
+  }
+  if(plan.start) pin(plan.start,'A',null,ll=>setPoint('start',ll));
+  if(plan.end) pin(plan.end,'B',null,ll=>setPoint('end',ll));
+  act.vias.forEach((v,i)=>{
+    const b=document.createElement('button');
+    b.textContent='Remove this point';
+    b.onclick=()=>{act.vias.splice(i,1);routeOption(act);changed()};
+    pin(v,i+1,act.color,ll=>{v.lat=ll.lat;v.lng=ll.lng;routeOption(act);changed()},b);
+  });
+}
+function fit(){
+  const pts=[plan.start,plan.end].concat(...plan.options.map(o=>o.vias)).filter(Boolean).map(p=>[p.lat,p.lng]);
+  if(pts.length>1) map.fitBounds(pts,{padding:[40,40]});
+  else if(pts.length) map.setView(pts[0],Math.max(map.getZoom(),12));
+}
+
+/* ---------- editing ---------- */
+function setPoint(which,ll,label){
+  plan[which]={lat:ll.lat,lng:ll.lng,label:label||null};
+  if(!label) reverse(plan[which]);
+  plan.options.forEach(routeOption);
+  changed();
+}
+const flat=(a,b)=>{const k=Math.cos((a.lat+b.lat)*Math.PI/360);return Math.hypot(a.lat-b.lat,(a.lng-b.lng)*k)};
+function addVia(ll){
+  const o=active();
+  if(o.vias.length>=MAX_VIAS){flash('That is the most points one route can have ('+MAX_VIAS+').');return}
+  const p={lat:ll.lat,lng:ll.lng}, seq=[plan.start,...o.vias,plan.end];
+  let best=0,cost=Infinity;
+  for(let i=0;i<seq.length-1;i++){
+    const c=flat(seq[i],p)+flat(p,seq[i+1])-flat(seq[i],seq[i+1]);
+    if(c<cost){cost=c;best=i}
+  }
+  o.vias.splice(best,0,p);
+  routeOption(o); changed();
+}
+function setActive(id){plan.activeId=id;persist();render()}
+
+/* ---------- routing ---------- */
+let chain=Promise.resolve();
+function enqueue(fn){chain=chain.then(fn).catch(()=>{}).then(()=>sleep(250));return chain}
+async function osrm(pts,extra){
+  const path=pts.map(p=>p.lng.toFixed(6)+','+p.lat.toFixed(6)).join(';')+'?overview=full&geometries=polyline'+(extra||'');
+  let last;
+  for(const base of ROUTERS){
+    try{
+      const r=await fetch(base+path);
+      const j=await r.json().catch(()=>null);
+      if(j&&j.code==='Ok'&&j.routes&&j.routes.length) return j.routes;
+      const e=new Error(j&&j.code||('HTTP '+r.status));
+      e.noRoute=!!j&&(j.code==='NoRoute'||j.code==='NoSegment');
+      throw e;
+    }catch(e){last=e;if(e.noRoute)break}
+  }
+  throw last;
+}
+function decode(s){
+  let i=0,lat=0,lng=0;const out=[];
+  while(i<s.length){
+    for(const k of [0,1]){
+      let b,shift=0,res=0;
+      do{b=s.charCodeAt(i++)-63;res|=(b&31)<<shift;shift+=5}while(b>=32);
+      const d=(res&1)?~(res>>1):(res>>1);
+      if(k) lng+=d; else lat+=d;
+    }
+    out.push([lat/1e5,lng/1e5]);
+  }
+  return out;
+}
+function routeOption(o){
+  const seq=o._seq=(o._seq||0)+1, p=plan;
+  if(!plan.start||!plan.end){o._geom=null;o._busy=false;o._err=null;o.dist=o.dur=null;return}
+  o._busy=true;
+  enqueue(async()=>{
+    if(seq!==o._seq||p!==plan) return;
+    try{
+      const rs=await osrm([p.start,...o.vias,p.end]);
+      if(seq!==o._seq||p!==plan) return;
+      o.dist=rs[0].distance;o.dur=rs[0].duration;o._geom=decode(rs[0].geometry);o._err=null;
+    }catch(e){
+      if(seq!==o._seq||p!==plan) return;
+      o._geom=null;o.dist=o.dur=null;
+      o._err=e.noRoute?'No drivable route through these points.':'Could not reach the routing service.';
+    }
+    o._busy=false;persist();render();
+  });
+}
+function farthest(g,main){
+  const pick=(a,n)=>{const s=Math.max(1,Math.floor(a.length/n));return a.filter((_,i)=>i%s===0)};
+  const A=pick(g,150),B=pick(main,150);let best=A[0],bd=-1;
+  for(const a of A){
+    let m=Infinity;
+    for(const b of B){const d=flat({lat:a[0],lng:a[1]},{lat:b[0],lng:b[1]});if(d<m)m=d}
+    if(m>bd){bd=m;best=a}
+  }
+  return {lat:best[0],lng:best[1]};
+}
+function suggest(){
+  if(!plan.start||!plan.end){flash('Set a start and a destination first.');return}
+  const p=plan;$('btnAlt').disabled=true;flash('Looking for alternatives…');
+  enqueue(async()=>{
+    try{
+      const rs=await osrm([p.start,p.end],'&alternatives=3');
+      if(p!==plan) return;
+      const main=decode(rs[0].geometry);let n=0;
+      for(const r of rs.slice(1)){
+        if(plan.options.length>=MAX_OPTIONS) break;
+        const o=newOption();o.vias=[farthest(decode(r.geometry),main)];
+        plan.options.push(o);routeOption(o);n++;
+      }
+      flash(n?'Added '+n+' alternative route'+(n>1?'s':'')+'.'
+        :'No clearly different alternatives found here. Use "+ Add route" and tap the map to shape your own.');
+      changed();
+    }catch(e){flash('Could not reach the routing service.')}
+  }).then(()=>{$('btnAlt').disabled=false});
+}
+
+/* ---------- geocoding ---------- */
+const short=s=>s.split(',').slice(0,2).join(',').trim();
+async function reverse(p){
+  try{
+    const r=await fetch(GEOCODER+'reverse?format=jsonv2&zoom=16&lat='+p.lat+'&lon='+p.lng);
+    const j=await r.json();
+    if(j&&j.display_name&&(plan.start===p||plan.end===p)){p.label=short(j.display_name);persist();render()}
+  }catch(e){}
+}
+async function search(which){
+  const inp=$(which==='start'?'qStart':'qEnd'), box=$(which==='start'?'rStart':'rEnd');
+  const q=inp.value.trim(); if(!q) return;
+  box.textContent='Searching…';
+  try{
+    const r=await fetch(GEOCODER+'search?format=jsonv2&limit=5&q='+encodeURIComponent(q));
+    const j=await r.json();
+    box.textContent='';
+    if(!Array.isArray(j)||!j.length){box.textContent='No matches. Try a town or postcode.';return}
+    for(const it of j){
+      const b=document.createElement('button');
+      b.textContent=it.display_name;
+      b.onclick=()=>{box.textContent='';setPoint(which,{lat:+it.lat,lng:+it.lon},short(it.display_name));fit()};
+      box.appendChild(b);
+    }
+  }catch(e){box.textContent='Search is unavailable. You can tap the map instead.'}
+}
+
+/* ---------- rendering ---------- */
+const fmtDur=s=>{const m=Math.round(s/60);return m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min'};
+const fmtDist=m=>{const mi=m/1609.344;return (mi<100?mi.toFixed(1):Math.round(mi))+' mi'};
+const label=p=>p?(p.label||p.lat.toFixed(4)+', '+p.lng.toFixed(4)):'';
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function flash(msg){flashMsg=msg;clearTimeout(flashTimer);flashTimer=setTimeout(()=>{flashMsg='';renderStatus()},6000);renderStatus()}
+function renderStatus(){
+  const s=$('status');s.className=flashMsg?'flash':'';
+  s.textContent=flashMsg||(!plan.start?'Tap the map, or search above, to set your start (A).'
+    :!plan.end?'Now set your destination (B) the same way.'
+    :'Tap the map to add a point the selected route must pass through. Drag any marker to move it. Tap a numbered point to remove it.');
+}
+function confirmTap(btn,fn){
+  if(btn.dataset.sure){fn();return}
+  const old=btn.textContent;btn.dataset.sure='1';btn.textContent='Tap again to confirm';btn.classList.add('warn');
+  setTimeout(()=>{if(btn.isConnected){delete btn.dataset.sure;btn.textContent=old;btn.classList.remove('warn')}},3000);
+}
+function render(){
+  draw();renderStatus();
+  if(document.activeElement!==$('planName')) $('planName').value=plan.name;
+  if(document.activeElement!==$('qStart')) $('qStart').value=label(plan.start);
+  if(document.activeElement!==$('qEnd')) $('qEnd').value=label(plan.end);
+  const box=$('options'), act=active(), editing=document.activeElement&&document.activeElement.classList.contains('nm');
+  if(editing) return updateGmaps();
+  box.textContent='';
+  const done=plan.options.filter(o=>o.dur!=null);
+  const fastest=done.length?done.reduce((a,b)=>b.dur<a.dur?b:a):null;
+  for(const o of plan.options){
+    const on=o===act, card=el('div','opt'+(on?' on':'')), top=el('div','top');
+    const sw=el('span','sw');sw.style.background=o.color;top.appendChild(sw);
+    if(on){
+      const nm=el('input','nm');nm.type='text';nm.value=o.name;nm.maxLength=60;nm.setAttribute('aria-label','Route name');
+      nm.onclick=e=>e.stopPropagation();
+      nm.oninput=()=>{o.name=nm.value;plan._dirty=true;persist()};
+      nm.onblur=()=>{if(!o.name.trim())o.name='Route';render()};
+      top.appendChild(nm);
+    }else top.appendChild(el('span','nm',o.name));
+    if(o.dur!=null) top.appendChild(el('span','fig',fmtDur(o.dur)));
+    card.appendChild(top);
+    const sub=el('div','sub');
+    if(o._err) sub.appendChild(el('span','err',o._err));
+    else if(o.dur!=null){
+      sub.appendChild(el('span','fig',fmtDist(o.dist)));
+      if(done.length>1){
+        if(o===fastest) sub.appendChild(el('span','badge','Fastest'));
+        else{
+          const dm=Math.round((o.dur-fastest.dur)/60), dd=(o.dist-fastest.dist)/1609.344;
+          sub.appendChild(el('span','badge more','+'+dm+' min, '+(dd>=0?'+':'−')+Math.abs(dd).toFixed(1)+' mi'));
+        }
+      }
+    }else sub.appendChild(el('span',null,o._busy?'Working out route…':'Waiting for start and destination'));
+    if(o.vias.length) sub.appendChild(el('span',null,'via '+o.vias.length+' point'+(o.vias.length>1?'s':'')));
+    card.appendChild(sub);
+    if(on){
+      const tools=el('div','tools');
+      const dup=el('button',null,'Duplicate');
+      dup.onclick=e=>{e.stopPropagation();
+        if(plan.options.length>=MAX_OPTIONS){flash('That is the most routes one journey can hold ('+MAX_OPTIONS+').');return}
+        const n=newOption();n.vias=o.vias.map(v=>({lat:v.lat,lng:v.lng}));
+        plan.options.push(n);plan.activeId=n.id;routeOption(n);changed()};
+      tools.appendChild(dup);
+      if(o.vias.length){
+        const clr=el('button',null,'Clear points');
+        clr.onclick=e=>{e.stopPropagation();o.vias=[];routeOption(o);changed()};
+        tools.appendChild(clr);
+      }
+      if(o._err&&!o._busy){
+        const re=el('button',null,'Try again');
+        re.onclick=e=>{e.stopPropagation();routeOption(o);render()};
+        tools.appendChild(re);
+      }
+      if(plan.options.length>1){
+        const del=el('button',null,'Delete');
+        del.onclick=e=>{e.stopPropagation();confirmTap(del,()=>{
+          plan.options=plan.options.filter(x=>x!==o);plan.activeId=plan.options[0].id;changed()})};
+        tools.appendChild(del);
+      }
+      card.appendChild(tools);
+    }else card.onclick=()=>setActive(o.id);
+    box.appendChild(card);
+  }
+  updateGmaps();
+}
+function updateGmaps(){
+  const a=$('gmaps'), o=active(), note=$('gnote');
+  if(!plan.start||!plan.end){a.className='off';a.removeAttribute('href');note.textContent='';return}
+  let v=o.vias;
+  if(v.length>9){const s=[];for(let i=0;i<9;i++)s.push(v[Math.round(i*(v.length-1)/8)]);v=s}
+  const f=p=>p.lat.toFixed(5)+','+p.lng.toFixed(5);
+  a.href='https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+f(plan.start)+'&destination='+f(plan.end)
+    +(v.length?'&waypoints='+encodeURIComponent(v.map(f).join('|')):'');
+  a.className='';
+  note.textContent=(o.vias.length>9?'Google Maps takes 9 points at most, so 9 of your '+o.vias.length+' are sent. ':'')
+    +'Times here ignore live traffic. Google Maps treats each point as a stop and may pick slightly different roads between them.';
+}
+
+/* ---------- saving ---------- */
+function loadPlan(p){
+  plan=p;flashMsg='';
+  plan.options.forEach(o=>{o._geom=null;routeOption(o)});
+  persist();render();fit();
+}
+function savePlan(){
+  if(!plan.start||!plan.end){flash('Set a start and a destination before saving.');return}
+  plan.name=$('planName').value.trim()||(label(plan.start)+' to '+label(plan.end)).slice(0,80);
+  plan.saved=Date.now();
+  const all=store.get(LS_PLANS)||{};
+  all[plan.id]=JSON.parse(clean(plan));
+  if(store.set(LS_PLANS,JSON.stringify(all))){plan._dirty=false;persist();render();flash('Saved "'+plan.name+'" on this device.')}
+  else flash('This browser would not store the journey. Use "Saved journeys" then "Copy current journey as text" to keep it.');
+}
+function renderSaved(){
+  const box=$('savedList'), all=store.get(LS_PLANS)||{};
+  const list=Object.values(all).filter(p=>p&&p.id).sort((a,b)=>(b.saved||0)-(a.saved||0));
+  box.textContent='';
+  if(!list.length){box.appendChild(el('p',null,'Nothing saved on this device yet.'));return}
+  for(const p of list){
+    const card=el('div','saved');
+    card.appendChild(el('b',null,p.name||'Untitled journey'));
+    const n=(p.options||[]).length;
+    card.appendChild(el('small',null,n+' route'+(n===1?'':'s')+(p.saved?' · saved '+new Date(p.saved).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'')));
+    const tools=el('div','tools'), open=el('button','primary','Open'), del=el('button',null,'Delete');
+    open.onclick=()=>{const s=sanitize(p,true);if(s){loadPlan(s);$('dlg').hidden=true}};
+    del.onclick=()=>confirmTap(del,()=>{const a=store.get(LS_PLANS)||{};delete a[p.id];store.set(LS_PLANS,JSON.stringify(a));renderSaved()});
+    tools.append(open,del);card.appendChild(tools);box.appendChild(card);
+  }
+}
+
+/* ---------- wiring ---------- */
+$('planName').oninput=()=>{plan.name=$('planName').value;plan._dirty=true;persist()};
+$('btnSave').onclick=savePlan;
+$('btnNew').onclick=()=>{
+  const go=()=>{blankPlan();flashMsg='';$('rStart').textContent=$('rEnd').textContent='';persist();render();delete $('btnNew').dataset.sure;$('btnNew').textContent='New journey';$('btnNew').classList.remove('warn')};
+  if(plan._dirty&&plan.start) confirmTap($('btnNew'),go); else go();
+};
+$('btnPlans').onclick=()=>{renderSaved();$('io').value='';$('dlg').hidden=false};
+$('dlgClose').onclick=()=>{$('dlg').hidden=true};
+$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').hidden=true};
+$('btnAdd').onclick=()=>{
+  if(plan.options.length>=MAX_OPTIONS){flash('That is the most routes one journey can hold ('+MAX_OPTIONS+').');return}
+  const o=newOption();plan.options.push(o);plan.activeId=o.id;routeOption(o);changed();
+  if(plan.start&&plan.end) flash(o.name+' added. Tap the map to send it a different way.');
+};
+$('btnAlt').onclick=suggest;
+$('goStart').onclick=()=>search('start');
+$('goEnd').onclick=()=>search('end');
+$('qStart').onkeydown=e=>{if(e.key==='Enter')search('start')};
+$('qEnd').onkeydown=e=>{if(e.key==='Enter')search('end')};
+$('btnCopy').onclick=async()=>{
+  const text=clean(plan);$('io').value=text;
+  try{await navigator.clipboard.writeText(text);$('btnCopy').textContent='Copied'}
+  catch(e){$('io').select();$('btnCopy').textContent='Select the text below and copy it'}
+  setTimeout(()=>{$('btnCopy').textContent='Copy current journey as text'},3000);
+};
+$('btnImport').onclick=()=>{
+  let p=null;try{p=sanitize(JSON.parse($('io').value),false)}catch(e){}
+  if(!p||!p.start||!p.end){$('btnImport').textContent='That text is not a journey';setTimeout(()=>{$('btnImport').textContent='Import'},3000);return}
+  loadPlan(p);plan._dirty=true;$('dlg').hidden=true;flash('Journey imported. Press Save to keep it on this device.');
+};
+
+const cur=sanitize(store.get(LS_CUR),true);
+if(cur) loadPlan(cur); else{blankPlan();render()}
+</script>
+</body>
+</html>
