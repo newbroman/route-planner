@@ -166,12 +166,12 @@ function changed(){plan._dirty=true;persist();render()}
 
 /* ---------- map ---------- */
 const map=L.map('map').setView([54.3,-2.8],6);
+map.attributionControl.setPrefix(false);
 const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,
-  attribution:'&copy; OpenStreetMap contributors | Routing: OSRM'}).addTo(map);
+  attribution:'&copy; OpenStreetMap contributors, routing by OSRM'}).addTo(map);
 const carto=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:20,subdomains:'abcd',
-  attribution:'&copy; OpenStreetMap contributors &copy; CARTO | Routing: OSRM'});
+  attribution:'&copy; OpenStreetMap contributors, &copy; CARTO, routing by OSRM'});
 L.control.layers({'OpenStreetMap':osm,'CARTO Voyager':carto},null,{position:'topright'}).addTo(map);
-L.control.scale({imperial:true,metric:true}).addTo(map);
 const lineLayer=L.layerGroup().addTo(map), markerLayer=L.layerGroup().addTo(map);
 window.addEventListener('resize',()=>map.invalidateSize());
 

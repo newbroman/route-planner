@@ -1,0 +1,42 @@
+# Whichway: Google Play store listing
+
+Text entered in Play Console on 9 December 2026. Images in this folder are for upload on the listing page.
+
+| File | Play Console slot |
+|---|---|
+| `icon-512.png` | App icon |
+| `feature-graphic-1024x500.png` | Feature graphic |
+| `phone-1-compare.png`, `phone-2-shape.png`, `phone-3-saved.png` | Phone screenshots |
+
+Regenerate the images with `make-images.js` (Playwright; its paths assume the cloud build workspace and need adjusting to run elsewhere).
+
+## Short description
+
+Plan a drive, compare different routes side by side, and save your journeys.
+
+## Full description
+
+Whichway is a route planner for people who want to choose their own road.
+
+Set a start and a destination by searching or by tapping the map. Then shape the route: tap the map to add a point it must pass through, drag any point to move it, and watch the time and distance update.
+
+Want to compare? Add a second or third route, send each one a different way, and see them together on the map in different colours, each with its time, its miles, and how it compares with the fastest.
+
+When you have chosen, save the journey by name to bring it up later, or hand the route to Google Maps for turn-by-turn navigation.
+
+• Tap the map to add, move or remove points on a route
+• Compare up to eight routes for the same journey
+• Time and distance for every route, and the difference from the fastest
+• Save journeys by name on your phone
+• Open the chosen route in Google Maps
+• No account, no adverts, no tracking
+
+Good to know: journey times do not include live traffic. Maps and routing need an internet connection. Map data © OpenStreetMap contributors.
+
+## Declarations made in Play Console
+
+- Category: Maps & Navigation. Contact: hollingham.apps@gmail.com.
+- Privacy policy: https://newbroman.github.io/route-planner/privacy.html
+- No ads. No advertising ID. No sign-in. Target audience 18 and over.
+- Not a government, financial or health app.
+- Data safety: App activity (in-app search history, other user-generated content) collected and shared, required, for app functionality, encrypted in transit. No account creation.
