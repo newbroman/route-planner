@@ -119,12 +119,13 @@ In priority order. Items marked **(M)** are mechanical and well specified, suita
 
 ### 5.1 Google Play (recommended first)
 
-- **Method:** package the live site as a Trusted Web Activity using Bubblewrap or PWABuilder. The manifest, icons and service worker it needs are already in place.
-- **Full-screen display:** add this app's package name and signing fingerprint as a second entry in `.well-known/assetlinks.json` in the `newbroman.github.io` repo, which already carries the entry for Polski Trener. Without it the app opens with a browser bar.
-- **Account:** one-time $25 registration. Personal accounts created after 13 November 2023 must run a closed test with at least 12 testers opted in for 14 continuous days before applying for production access (checked 9 Dec 2026). Check whether the existing account is affected and whether the test is needed again for each new app.
-- **Listing needs:** privacy policy URL, data safety form, content rating, at least two phone screenshots, a 1024 by 500 feature graphic, the 512 icon (exists), short and full descriptions.
-- **Signing:** keystore and passwords in `~/keys/route-planner/` (owner-only) and KeePassXC. Built APKs and bundles in `~/Downloads/apks/`. Project folder `~/projects/route-planner/`.
-- **Risk:** Play rejects apps with limited functionality. A working planner with saving and offline shell should pass; a broken map on review day would not, which is another reason Phase 1 comes first.
+- **Method (built 9 Dec 2026):** a Kotlin WebView wrapper in `android/` that bundles the web app into the APK, the same pattern as the Polski wrapper. Package `io.github.newbroman.routeplanner`, targets API 36 (required by Play for new apps since 31 August 2026). See `android/README.md` for build, signing and upload steps. A Trusted Web Activity was the first idea and was dropped: the bundled wrapper needs no `assetlinks.json` entry and matches the existing build habits.
+- **Account:** existing business account, so no 12-tester closed test.
+- **Internal test:** needs only the signed bundle and a tester email list. No listing assets or review.
+- **Before closed, open or production:** Phase 1 done; privacy policy URL; data safety form; content rating; at least two phone screenshots; a 1024 by 500 feature graphic; the 512 icon (exists); short and full descriptions; a final app name.
+- **Signing:** upload key in `~/keys/route-planner/` (owner-only) and KeePassXC, created by `android/setup-key.sh`. Built bundles go to `~/Downloads/apks/`. Play App Signing holds the real app key.
+- **Risk:** Play rejects apps with limited functionality. A working planner with saving should pass; a broken map on review day would not, which is another reason Phase 1 comes before any public track.
+- **Still to verify on a phone:** the wrapper has been compiled and inspected but never run on a device.
 
 ### 5.2 Apple App Store (only if there is demand)
 
@@ -152,7 +153,7 @@ Not yet tested by a script: touch dragging of markers, the Google Maps hand-off,
 
 1. Phase 1 (provider layer, proxy, new tiles and search). About two or three focused sessions.
 2. Share link, GPX, privacy page, test in CI.
-3. Google Play closed test (start the 14-day clock early, it runs while other work continues).
+3. Google Play internal test now (wrapper built); closed or open testing after Phase 1.
 4. Remaining Phase 2 items, then promotion.
 5. Apple, only if people ask for it.
 

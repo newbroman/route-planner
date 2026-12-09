@@ -505,7 +505,7 @@ $('btnImport').onclick=()=>{
 
 const cur=sanitize(store.get(LS_CUR),true);
 if(cur) loadPlan(cur); else{blankPlan();render()}
-if('serviceWorker' in navigator) window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
+if('serviceWorker' in navigator&&location.hostname!=='appassets.androidplatform.net') window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 </script>
 </body>
 </html>

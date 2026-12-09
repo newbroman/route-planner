@@ -1,0 +1,13 @@
+# Android / Gradle build output
+.gradle/
+build/
+app/build/
+local.properties
+*.apk
+*.aab
+*.keystore
+*.jks
+captures/
+.idea/
+# Bundled web files are copied in by sync-assets.sh
+app/src/main/assets/

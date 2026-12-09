@@ -9,4 +9,5 @@ Live page: https://newbroman.github.io/route-planner/
 - Saved journeys are kept in the browser's local storage on each device.
 - Times ignore live traffic.
 - Installable: `manifest.webmanifest`, `sw.js` and `icons/` make it a web app that opens offline (maps and routing still need a connection).
+- Android wrapper for Google Play: [android/](android/README.md).
 - Plan for promotion and app-store release: [docs/PUBLISHING-SPEC.md](docs/PUBLISHING-SPEC.md).
