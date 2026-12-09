@@ -1,0 +1,143 @@
+# Route Planner: spec for promotion and app-store release
+
+Written 9 December 2026. Nothing in this document has been built yet. It is a plan to pick up later, written so that each task can be handed to a coding session with no other context.
+
+## 1. Where the app stands
+
+- Live at https://newbroman.github.io/route-planner/ and listed on the portfolio page.
+- One `index.html` (vanilla JS, Leaflet 1.9.4 from cdnjs), plus `manifest.webmanifest`, `sw.js` and `icons/`. It installs from the browser and the app shell opens offline.
+- Journeys are stored in `localStorage` on each device (`routeplanner.plans.v1`, `routeplanner.current.v1`). There are no accounts and no server.
+- It depends on three free public services:
+
+| Job | Service now | What its operator says |
+|---|---|---|
+| Map background | `tile.openstreetmap.org` | Best effort, no guarantee. Heavy use, including distributing a heavy-usage app, needs prior permission. Requests must carry a Referer. |
+| Routing | `router.project-osrm.org`, fallback `routing.openstreetmap.de` | Demo servers. No guarantees, excessive use gets blocked, access can be withdrawn at any time, and access must not sit behind a paywall. |
+| Place search | `nominatim.openstreetmap.org` | Not re-checked for this spec. From memory: about one request a second, no autocomplete. Verify before relying on it. |
+
+**Consequence:** the app is fine for personal use and a few friends. It must not be promoted or put in a store until Phase 1 is done. A store listing on the current services would break their terms and would fail unpredictably for users.
+
+## 2. Decisions that are Martin's
+
+1. Which store: Google Play only, or Apple as well (Section 5 argues for Play first, Apple only if there is demand).
+2. Whether any money can be spent per month on routing or tiles, and how much.
+3. Whether live traffic matters enough to pay for (it is the main gap against Google Maps).
+4. Whether to stay on `newbroman.github.io/route-planner` or buy a domain.
+5. Whether the app should ever earn money. This affects which free tiers are allowed.
+
+## 3. Phase 1: replace the shared free services (required first)
+
+### 3.1 Code change: one provider layer
+
+All network calls currently sit in `osrm()`, `search()`, `reverse()` and the two `L.tileLayer` lines. Refactor them behind one object so providers can be swapped by editing a single block:
+
+```js
+const providers = {
+  tiles:   { url, options },                 // one or more base layers
+  route:   async (points, {alternatives}) => [{distance, duration, geometry:[[lat,lng],...]}],
+  search:  async (text) => [{lat, lng, label}],
+  reverse: async ({lat, lng}) => label
+};
+```
+
+Distances stay in metres and durations in seconds, so nothing else in the page changes. Keep the current services as a named fallback provider.
+
+### 3.2 Routing
+
+| Option | Cost | Limit | Notes |
+|---|---|---|---|
+| openrouteservice Standard plan | Free | 2,000 directions a day, 40 a minute (checked 9 Dec 2026) | Needs an API key. A 10,000-a-day collaborative plan exists for academic, governmental and non-profit use. |
+| Self-hosted OSRM or Valhalla, Great Britain extract | A small VPS, rough guess £5 to £15 a month | Whatever the server handles | Most control. Needs a monthly data refresh job. |
+| Commercial API (Mapbox, TomTom, HERE, Google Routes) | Free tier then pay per request | Varies | The only route to live traffic. Prices not checked; verify at the time. |
+
+**Recommendation:** openrouteservice first. One planning session makes roughly 10 to 30 routing calls, so 2,000 a day supports something like 70 to 200 sessions a day. Move to self-hosting when usage approaches that.
+
+Things to verify in the openrouteservice docs when building (written from memory): requests are POST with JSON `coordinates` as `[lng, lat]`; geometry comes back as an encoded polyline; alternatives are requested with `alternative_routes` and only work without via points; `options.avoid_features` supports motorways, tolls and ferries.
+
+### 3.3 Keeping the key private: a small proxy
+
+A key inside `index.html` can be copied by anyone. Put a Cloudflare Worker (free plan) in front:
+
+- Endpoints `/route`, `/search`, `/reverse`. The Worker adds the key and forwards the request.
+- Accept requests only from the app's own origin.
+- Limit each IP address (for example 60 routing calls an hour).
+- Cache identical requests for 24 hours.
+- Keep a daily counter. When the budget is nearly used, return a clear "busy, try later" response that the app shows as a message, then fall back to the public OSRM server.
+- The key lives in a Worker secret. On the L14 any copy belongs in `~/keys/route-planner/` and the KeePassXC vault, never in the repo.
+
+### 3.4 Map tiles
+
+Stay with raster tiles and Leaflet (no rewrite). Pick a provider with a free tier and a key that can be locked to the app's domain. Candidates to compare at the time: Stadia Maps, MapTiler, Thunderforest. Check each one's terms for free-tier commercial use. Keep OpenStreetMap as the second layer in the layer switcher.
+
+### 3.5 Place search
+
+Use openrouteservice geocoding through the same proxy (one key, one quota to watch). Add search-as-you-type only once the provider allows it. Bias results to the current map view.
+
+### 3.6 Done when
+
+- No request from the app goes to `tile.openstreetmap.org`, the OSRM demo servers or Nominatim in normal use.
+- The key appears nowhere in the repo or page source.
+- Exceeding a limit shows a plain message and does not break saved journeys.
+- The browser test (Section 7) passes against the new providers.
+
+## 4. Phase 2: product work before telling people about it
+
+In priority order. Items marked **(M)** are mechanical and well specified, suitable for a smaller model. Items marked **(J)** need judgement or a decision.
+
+1. **(M)** Share a journey by link: encode the plan in the URL fragment, with a "Copy link" button. Replaces the copy-and-paste text for most uses.
+2. **(M)** GPX export and import, so routes can go to sat-navs and other apps.
+3. **(M)** Avoid motorways, tolls and ferries, per route (needs Phase 1 routing).
+4. **(M)** A list of each route's points with reorder and delete, and a show/hide toggle per route.
+5. **(J)** Drag the route line itself to shape it, as Google Maps does.
+6. **(M)** "Locate me" to set the start. Asks for location permission; update the privacy page.
+7. **(M)** Undo for the last change. Kilometres option. Dark mode.
+8. **(J)** Live traffic or a departure time. Only possible with a paid provider. If not done, say clearly in the app that times are traffic-free (it already does, in small print).
+9. **(M)** Privacy page hosted in the portfolio repo next to the existing one: no accounts, journeys stay on the device, and searches and route points are sent to the named map providers.
+10. **(J)** Usage counting without tracking people (for example a privacy-friendly counter), mainly to watch the routing quota.
+11. **(M)** Accessibility pass: keyboard use of the panel, labels, contrast.
+
+## 5. Phase 3: app stores
+
+### 5.1 Google Play (recommended first)
+
+- **Method:** package the live site as a Trusted Web Activity using Bubblewrap or PWABuilder. The manifest, icons and service worker it needs are already in place.
+- **Full-screen display:** add this app's package name and signing fingerprint as a second entry in `.well-known/assetlinks.json` in the `newbroman.github.io` repo, which already carries the entry for Polski Trener. Without it the app opens with a browser bar.
+- **Account:** one-time $25 registration. Personal accounts created after 13 November 2023 must run a closed test with at least 12 testers opted in for 14 continuous days before applying for production access (checked 9 Dec 2026). Check whether the existing account is affected and whether the test is needed again for each new app.
+- **Listing needs:** privacy policy URL, data safety form, content rating, at least two phone screenshots, a 1024 by 500 feature graphic, the 512 icon (exists), short and full descriptions.
+- **Signing:** keystore and passwords in `~/keys/route-planner/` (owner-only) and KeePassXC. Built APKs and bundles in `~/Downloads/apks/`. Project folder `~/projects/route-planner/`.
+- **Risk:** Play rejects apps with limited functionality. A working planner with saving and offline shell should pass; a broken map on review day would not, which is another reason Phase 1 comes first.
+
+### 5.2 Apple App Store (only if there is demand)
+
+- **Cost and tools:** annual developer fee (about $99, not re-checked) and a Mac with Xcode, or a cloud build service.
+- **Method:** Capacitor wrapper with the web files bundled inside the app, not loaded from the website.
+- **Main risk:** Guideline 4.2, minimum functionality. Apple regularly rejects web apps in a wrapper as "not sufficiently different from a web browsing experience", and developers report repeat rejections even after adding location or sharing. Plan real native features before submitting: GPX to the Files app and share sheet, hand-off to Apple Maps, saved journeys fully offline.
+- **Meanwhile:** iPhone users can use "Add to Home Screen" from Safari today.
+
+## 6. Phase 4: promotion
+
+- **What it is for:** people who want to choose their own road, and compare options, before navigating. Likely audiences: motorcyclists, campervan and caravan owners, scenic and classic-car drivers, anyone avoiding particular roads.
+- **Before any post:** Phase 1 done, share-by-link done, a 30-second screen recording, three screenshots in the README.
+- **Search:** page title and description (done), an Open Graph image, register the page in Search Console (the portfolio repo already holds a Google verification file).
+- **Places to post, smallest first:** portfolio page (done), friends and local groups, UK motorcycling and campervan forums, Reddit road-trip communities, AlternativeTo listing, the OpenStreetMap community news, then Show HN or Product Hunt only when the quota can take a spike.
+- **Watch:** daily routing calls against the quota for a week after each post.
+- **Money:** if the app ever charges or carries ads, re-read every provider's terms first. The OSRM demo servers in particular may not be used behind a paywall.
+
+## 7. Testing
+
+A headless browser test was used during the build: search two places, wait for a route, add a second route through a tapped point, save, start new, reopen, reload, and reload offline. It is not in the repo yet. Task **(M)**: add it under `tests/` with Playwright and run it in GitHub Actions on every push.
+
+Not yet tested by a script: touch dragging of markers, the Google Maps hand-off, and "Suggest alternatives" producing extra routes.
+
+## 8. Suggested order
+
+1. Phase 1 (provider layer, proxy, new tiles and search). About two or three focused sessions.
+2. Share link, GPX, privacy page, test in CI.
+3. Google Play closed test (start the 14-day clock early, it runs while other work continues).
+4. Remaining Phase 2 items, then promotion.
+5. Apple, only if people ask for it.
+
+## 9. Figures to re-check when the work starts
+
+Checked 9 Dec 2026: openrouteservice free limits; Google Play closed-test rule and $25 fee; OpenStreetMap tile policy; OSRM demo server terms; Apple 4.2 rejection pattern.
+Not checked, written from memory: Nominatim limits, Apple's annual fee, Cloudflare Worker free limits, openrouteservice request details, VPS cost, commercial routing prices.

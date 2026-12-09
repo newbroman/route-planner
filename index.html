@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Route Planner</title>
+<meta name="description" content="Plan a drive between two places, shape routes by tapping the map, compare them by time and distance, and save journeys.">
+<meta name="theme-color" content="#16233a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Routes">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 *{box-sizing:border-box}
@@ -271,8 +279,8 @@ function routeOption(o){
       o.dist=rs[0].distance;o.dur=rs[0].duration;o._geom=decode(rs[0].geometry);o._err=null;
     }catch(e){
       if(seq!==o._seq||p!==plan) return;
-      o._geom=null;o.dist=o.dur=null;
-      o._err=e.noRoute?'No drivable route through these points.':'Could not reach the routing service.';
+      o._geom=null;if(e.noRoute)o.dist=o.dur=null;
+      o._err=e.noRoute?'No drivable route through these points.':navigator.onLine===false?'You are offline. Routes will be worked out when you reconnect.':'Could not reach the routing service.';
     }
     o._busy=false;persist();render();
   });
@@ -488,6 +496,7 @@ $('btnCopy').onclick=async()=>{
   catch(e){$('io').select();$('btnCopy').textContent='Select the text below and copy it'}
   setTimeout(()=>{$('btnCopy').textContent='Copy current journey as text'},3000);
 };
+window.addEventListener('online',()=>{plan.options.filter(o=>!o._geom).forEach(routeOption);render()});
 $('btnImport').onclick=()=>{
   let p=null;try{p=sanitize(JSON.parse($('io').value),false)}catch(e){}
   if(!p||!p.start||!p.end){$('btnImport').textContent='That text is not a journey';setTimeout(()=>{$('btnImport').textContent='Import'},3000);return}
@@ -496,6 +505,7 @@ $('btnImport').onclick=()=>{
 
 const cur=sanitize(store.get(LS_CUR),true);
 if(cur) loadPlan(cur); else{blankPlan();render()}
+if('serviceWorker' in navigator) window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 </script>
 </body>
 </html>

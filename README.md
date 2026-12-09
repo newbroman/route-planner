@@ -8,3 +8,5 @@ Live page: https://newbroman.github.io/route-planner/
 - Map: OpenStreetMap tiles. Routing: public OSRM servers. Search: Nominatim.
 - Saved journeys are kept in the browser's local storage on each device.
 - Times ignore live traffic.
+- Installable: `manifest.webmanifest`, `sw.js` and `icons/` make it a web app that opens offline (maps and routing still need a connection).
+- Plan for promotion and app-store release: [docs/PUBLISHING-SPEC.md](docs/PUBLISHING-SPEC.md).
