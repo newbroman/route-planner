@@ -40,6 +40,8 @@ input[type=text],textarea{width:100%;border:1px solid #c5ccd6;border-radius:8px;
 .results:empty{display:none}
 #status{font-size:13.5px;color:#48525f;background:#f1f4f9;border-radius:8px;padding:8px 10px;margin:8px 0}
 #status.flash{background:#fff4d6;color:#5c4400}
+h2.withunit{display:flex;align-items:center;justify-content:space-between}
+h2.withunit button{font-size:12px;min-height:26px;padding:2px 10px;text-transform:none;letter-spacing:0;color:#1c2430}
 h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:#6a7482;margin:14px 0 6px}
 .opt{border:1px solid #d5dae1;border-radius:10px;padding:8px 10px;margin-bottom:6px;cursor:pointer;background:#fff}
 .opt.on{border-color:#1c2430;box-shadow:0 0 0 1px #1c2430}
@@ -90,7 +92,7 @@ textarea{min-height:70px;font-size:12.5px;font-family:ui-monospace,Menlo,Consola
     <div class="row"><span class="dot">B</span><input type="text" id="qEnd" placeholder="Destination: search, or tap the map" enterkeyhint="search" aria-label="Destination"><button id="goEnd">Find</button></div>
     <div class="results" id="rEnd"></div>
     <div id="status"></div>
-    <h2>Routes to compare</h2>
+    <h2 class="withunit"><span>Routes to compare</span><button id="btnUnit" title="Switch between miles and kilometres">miles</button></h2>
     <div id="options"></div>
     <div class="actions">
       <button id="btnAdd">+ Add route</button>
@@ -118,7 +120,7 @@ textarea{min-height:70px;font-size:12.5px;font-family:ui-monospace,Menlo,Consola
 const ROUTERS=['https://router.project-osrm.org/route/v1/driving/','https://routing.openstreetmap.de/routed-car/route/v1/driving/'];
 const GEOCODER='https://nominatim.openstreetmap.org/';
 const COLORS=['#2563eb','#ea580c','#7c3aed','#0d9488','#db2777','#65a30d','#b45309','#475569'];
-const LS_PLANS='routeplanner.plans.v1', LS_CUR='routeplanner.current.v1';
+const LS_PLANS='routeplanner.plans.v1', LS_CUR='routeplanner.current.v1', LS_SET='routeplanner.settings.v1';
 const MAX_OPTIONS=8, MAX_VIAS=25;
 const $=id=>document.getElementById(id);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -165,7 +167,28 @@ function persist(){store.set(LS_CUR,clean(plan))}
 function changed(){plan._dirty=true;persist();render()}
 
 /* ---------- map ---------- */
-const map=L.map('map').setView([54.3,-2.8],6);
+// Miles where road signs use them, kilometres everywhere else; the user can switch.
+const MILE_REGIONS=['GB','US','LR','MM'];
+function guessRegion(){
+  try{const l=new Intl.Locale(navigator.language||'en-GB');if(l.region)return l.region}catch(e){}
+  return (navigator.language||'').split('-')[1]||'';
+}
+const settings=Object.assign({unit:MILE_REGIONS.includes(guessRegion().toUpperCase())?'mi':'km',view:null},store.get(LS_SET)||{});
+function saveSettings(){store.set(LS_SET,JSON.stringify(settings))}
+// First view: where the user last looked, else a guess at their part of the world from the device time zone.
+function startView(){
+  if(settings.view&&isFinite(settings.view.lat)&&isFinite(settings.view.lng)&&isFinite(settings.view.z)) return [[settings.view.lat,settings.view.lng],settings.view.z];
+  let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+  if(/^Europe\/(London|Belfast|Jersey|Guernsey|Isle_of_Man)$/.test(tz)) return [[54.3,-2.8],6];
+  if(tz==='Europe/Dublin') return [[53.4,-8.0],7];
+  const area=tz.split('/')[0];
+  const views={Europe:[[50,10],4],America:[[39,-97],4],Africa:[[3,20],3],Asia:[[30,95],3],Australia:[[-26,134],4],Pacific:[[-30,165],3],Atlantic:[[45,-20],3],Indian:[[-15,70],3]};
+  if(/^America\/(Argentina|Sao_Paulo|Bogota|Lima|Santiago|Caracas|La_Paz|Montevideo|Asuncion|Guayaquil)/.test(tz)) return [[-15,-60],3];
+  return views[area]||[[25,10],2];
+}
+const sv=startView();
+const map=L.map('map',{worldCopyJump:true}).setView(sv[0],sv[1]);
+map.on('moveend',()=>{const c=map.getCenter();settings.view={lat:+c.lat.toFixed(4),lng:+c.lng.toFixed(4),z:map.getZoom()};saveSettings()});
 map.attributionControl.setPrefix(false);
 const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,
   attribution:'&copy; OpenStreetMap contributors, routing by OSRM'}).addTo(map);
@@ -329,7 +352,8 @@ async function search(which){
   const q=inp.value.trim(); if(!q) return;
   box.textContent='Searching…';
   try{
-    const r=await fetch(GEOCODER+'search?format=jsonv2&limit=5&q='+encodeURIComponent(q));
+    const bb=map.getBounds();
+    const r=await fetch(GEOCODER+'search?format=jsonv2&limit=5&viewbox='+[bb.getWest(),bb.getNorth(),bb.getEast(),bb.getSouth()].map(v=>v.toFixed(3)).join(',')+'&q='+encodeURIComponent(q));
     const j=await r.json();
     box.textContent='';
     if(!Array.isArray(j)||!j.length){box.textContent='No matches. Try a town or postcode.';return}
@@ -344,7 +368,8 @@ async function search(which){
 
 /* ---------- rendering ---------- */
 const fmtDur=s=>{const m=Math.round(s/60);return m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min'};
-const fmtDist=m=>{const mi=m/1609.344;return (mi<100?mi.toFixed(1):Math.round(mi))+' mi'};
+const unitLen=()=>settings.unit==='km'?1000:1609.344;
+const fmtDist=m=>{const v=m/unitLen();return (v<100?v.toFixed(1):Math.round(v))+' '+settings.unit};
 const label=p=>p?(p.label||p.lat.toFixed(4)+', '+p.lng.toFixed(4)):'';
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 function flash(msg){flashMsg=msg;clearTimeout(flashTimer);flashTimer=setTimeout(()=>{flashMsg='';renderStatus()},6000);renderStatus()}
@@ -361,6 +386,7 @@ function confirmTap(btn,fn){
 }
 function render(){
   draw();renderStatus();
+  $('btnUnit').textContent=settings.unit==='km'?'kilometres':'miles';
   if(document.activeElement!==$('planName')) $('planName').value=plan.name;
   if(document.activeElement!==$('qStart')) $('qStart').value=label(plan.start);
   if(document.activeElement!==$('qEnd')) $('qEnd').value=label(plan.end);
@@ -388,8 +414,8 @@ function render(){
       if(done.length>1){
         if(o===fastest) sub.appendChild(el('span','badge','Fastest'));
         else{
-          const dm=Math.round((o.dur-fastest.dur)/60), dd=(o.dist-fastest.dist)/1609.344;
-          sub.appendChild(el('span','badge more','+'+dm+' min, '+(dd>=0?'+':'−')+Math.abs(dd).toFixed(1)+' mi'));
+          const dm=Math.round((o.dur-fastest.dur)/60), dd=(o.dist-fastest.dist)/unitLen();
+          sub.appendChild(el('span','badge more','+'+dm+' min, '+(dd>=0?'+':'−')+Math.abs(dd).toFixed(1)+' '+settings.unit));
         }
       }
     }else sub.appendChild(el('span',null,o._busy?'Working out route…':'Waiting for start and destination'));
@@ -486,6 +512,7 @@ $('btnAdd').onclick=()=>{
   if(plan.start&&plan.end) flash(o.name+' added. Tap the map to send it a different way.');
 };
 $('btnAlt').onclick=suggest;
+$('btnUnit').onclick=()=>{settings.unit=settings.unit==='km'?'mi':'km';saveSettings();render()};
 $('goStart').onclick=()=>search('start');
 $('goEnd').onclick=()=>search('end');
 $('qStart').onkeydown=e=>{if(e.key==='Enter')search('start')};

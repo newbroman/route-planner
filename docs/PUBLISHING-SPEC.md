@@ -109,7 +109,7 @@ In priority order. Items marked **(M)** are mechanical and well specified, suita
 4. **(M)** A list of each route's points with reorder and delete, and a show/hide toggle per route.
 5. **(J)** Drag the route line itself to shape it, as Google Maps does.
 6. **(M)** "Locate me" to set the start. Asks for location permission; update the privacy page.
-7. **(M)** Undo for the last change. Kilometres option. Dark mode.
+7. **(M)** Undo for the last change. Dark mode. (Kilometres option and a regional starting view were added in 0.2.0, 9 Dec 2026.)
 8. **(J)** Live traffic or a departure time. Only possible with a paid provider. If not done, say clearly in the app that times are traffic-free (it already does, in small print).
 9. **(M)** Privacy page hosted in the portfolio repo next to the existing one: no accounts, journeys stay on the device, and searches and route points are sent to the named map providers.
 10. **(J)** Usage counting without tracking people (for example a privacy-friendly counter), mainly to watch the routing quota.

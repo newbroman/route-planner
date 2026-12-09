@@ -22,7 +22,7 @@ Whichway is a route planner for people who want to choose their own road.
 
 Set a start and a destination by searching or by tapping the map. Then shape the route: tap the map to add a point it must pass through, drag any point to move it, and watch the time and distance update.
 
-Want to compare? Add a second or third route, send each one a different way, and see them together on the map in different colours, each with its time, its miles, and how it compares with the fastest.
+Want to compare? Add a second or third route, send each one a different way, and see them together on the map in different colours, each with its time, its distance, and how it compares with the fastest.
 
 When you have chosen, save the journey by name to bring it up later, or hand the route to Google Maps for turn-by-turn navigation.
 
@@ -31,6 +31,7 @@ When you have chosen, save the journey by name to bring it up later, or hand the
 • Time and distance for every route, and the difference from the fastest
 • Save journeys by name on your phone
 • Open the chosen route in Google Maps
+• Miles or kilometres, and it works for journeys anywhere in the world
 • No account, no adverts, no tracking
 
 Good to know: journey times do not include live traffic. Maps and routing need an internet connection. Map data © OpenStreetMap contributors.
