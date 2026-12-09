@@ -37,6 +37,7 @@ Good to know: journey times do not include live traffic. Maps and routing need a
 
 - Category: Maps & Navigation. Contact: hollingham.apps@gmail.com.
 - Privacy policy: https://newbroman.github.io/route-planner/privacy.html
+- Terms of use: https://newbroman.github.io/route-planner/terms.html (drafted 9 Dec 2026, not reviewed by a lawyer)
 - No ads. No advertising ID. No sign-in. Target audience 18 and over.
 - Not a government, financial or health app.
 - Data safety: App activity (in-app search history, other user-generated content) collected and shared, required, for app functionality, encrypted in transit. No account creation.
