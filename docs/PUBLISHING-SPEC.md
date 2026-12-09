@@ -25,6 +25,25 @@ Written 9 December 2026. Nothing in this document has been built yet. It is a pl
 4. Whether to stay on `newbroman.github.io/route-planner` or buy a domain.
 5. Whether the app should ever earn money. This affects which free tiers are allowed.
 
+### Decided 9 December 2026
+
+- Google Play first. Apple stays parked.
+- Martin already has a business (organisation) developer account, so the 12-tester closed-test rule for new personal accounts does not apply.
+- First step is a Play **internal test** (up to 100 invited testers per app, no review wait). At that scale the current free map, routing and search services are acceptable, so Phase 1 is not needed before the internal test. It is still needed before closed, open or production release.
+
+### Cost of map tiles beyond the free OpenStreetMap servers (checked 9 Dec 2026)
+
+OpenStreetMap does not sell capacity on `tile.openstreetmap.org`: there is no paid tier, heavy users are expected to use another provider or host their own tiles.
+
+| Provider | Free | First paid plan | Next |
+|---|---|---|---|
+| Stadia Maps (one credit pool for tiles, routing and search) | 200,000 credits a month, non-commercial only | Starter $20 a month, 1,000,000 credits, commercial use allowed | Standard $80 for 7.5M, Professional $250 for 25M |
+| MapTiler | 100,000 requests a month, non-commercial | Flex, $25 to $30 a month (sources differ), 500,000 requests | Custom |
+| Thunderforest | 150,000 tiles a month | $125 a month, 1.5M tiles | $255 for 15M |
+| Self-hosted tiles | - | A VPS, rough guess £10 to £40 a month, plus upkeep | - |
+
+Not checked: how many credits Stadia charges per tile, route or search. That decides how many users each plan carries.
+
 ## 3. Phase 1: replace the shared free services (required first)
 
 ### 3.1 Code change: one provider layer
