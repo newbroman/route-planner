@@ -33,7 +33,7 @@ When you have chosen, save the journey by name to bring it up later, or hand the
 • Open the chosen route in Google Maps
 • Miles or kilometres, and it works for journeys anywhere in the world
 • In English, French, German, Spanish, Italian, Dutch, Polish and Portuguese
-• Hand the route to Google Maps, HERE WeGo or OsmAnd (GPX) for turn-by-turn directions. Waze and Apple Maps can only be given the destination, so Whichway also copies your points as a list to add there by hand
+• Send the route to Google Maps, HERE WeGo or a GPX file (OsmAnd) for turn-by-turn directions. Waze and Apple Maps cannot take a route from another app, so Whichway gives you the points as a list to add there by hand; it will not be a perfect match
 • No account, no adverts, no tracking
 
 Good to know: journey times do not include live traffic. Maps and routing need an internet connection. Map data © OpenStreetMap contributors.

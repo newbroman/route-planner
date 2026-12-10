@@ -404,3 +404,42 @@ _ADD2 = dict(
   h8="«Abrir a rota escolhida no Google Maps» passa a rota para a navegação. «Enviar para outra aplicação» mostra quais as aplicações que aceitam a rota completa (Google Maps, HERE WeGo, OsmAnd) e quais só o destino (Waze, Apple Maps)."),
 )
 for _l, _d in _ADD2.items(): S[_l].update(_d)
+
+# ---- 0.4.2: Waze and Apple Maps are no longer offered as hand-offs, only the copyable list ----
+_ADD3 = dict(
+ en=dict(grp_full="Send the whole route", grp_dest="Waze and Apple Maps",
+  dest_note="These cannot take a route from another app. Copy the points as a list and add them there by hand. It will not be a perfect match.",
+  copyList_note="Start, each point and the destination, to paste in one stop at a time.",
+  h8="“Open selected route in Google Maps” hands the route over for turn-by-turn directions. “Send to another app” also offers HERE WeGo and a GPX file, and a list of points to copy for Waze and Apple Maps."),
+ fr=dict(grp_full="Envoyer tout l’itinéraire", grp_dest="Waze et Apple Maps",
+  dest_note="Elles n’acceptent pas d’itinéraire venant d’une autre appli. Copiez la liste des points et ajoutez-les à la main. Le résultat ne sera pas parfaitement identique.",
+  copyList_note="Le départ, chaque point et l’arrivée, à coller une étape à la fois.",
+  h8="« Ouvrir l’itinéraire choisi dans Google Maps » transmet l’itinéraire pour le guidage pas à pas. « Envoyer vers une autre appli » propose aussi HERE WeGo et un fichier GPX, ainsi qu’une liste de points à copier pour Waze et Apple Maps."),
+ de=dict(grp_full="Die ganze Route senden", grp_dest="Waze und Apple Maps",
+  dest_note="Diese können keine Route aus einer anderen App übernehmen. Kopieren Sie die Punkte als Liste und fügen Sie sie dort von Hand hinzu. Das Ergebnis wird nicht genau übereinstimmen.",
+  copyList_note="Start, jeder Punkt und das Ziel, zum Einfügen, ein Stopp nach dem anderen.",
+  h8="„Gewählte Route in Google Maps öffnen“ übergibt die Route für die Navigation. „An andere App senden“ bietet außerdem HERE WeGo und eine GPX-Datei sowie eine Punkteliste zum Kopieren für Waze und Apple Maps."),
+ es=dict(grp_full="Enviar la ruta completa", grp_dest="Waze y Apple Maps",
+  dest_note="No admiten una ruta enviada desde otra aplicación. Copia los puntos como lista y añádelos allí a mano. El resultado no coincidirá exactamente.",
+  copyList_note="El origen, cada punto y el destino, para pegarlos parada a parada.",
+  h8="«Abrir la ruta elegida en Google Maps» pasa la ruta para la navegación paso a paso. «Enviar a otra aplicación» ofrece también HERE WeGo y un archivo GPX, y una lista de puntos para copiar en Waze y Apple Maps."),
+ it=dict(grp_full="Invia l’intero percorso", grp_dest="Waze e Apple Maps",
+  dest_note="Non accettano un percorso da un’altra app. Copia i punti come elenco e aggiungili lì a mano. Il risultato non sarà perfettamente uguale.",
+  copyList_note="La partenza, ogni punto e l’arrivo, da incollare una tappa alla volta.",
+  h8="«Apri il percorso scelto in Google Maps» passa il percorso al navigatore. «Invia a un’altra app» offre anche HERE WeGo e un file GPX, e un elenco di punti da copiare per Waze e Apple Maps."),
+ nl=dict(grp_full="De hele route sturen", grp_dest="Waze en Apple Maps",
+  dest_note="Deze kunnen geen route uit een andere app overnemen. Kopieer de punten als lijst en voeg ze daar met de hand toe. Het resultaat komt niet precies overeen.",
+  copyList_note="Vertrek, elk punt en de bestemming, om stop voor stop te plakken.",
+  h8="“Gekozen route openen in Google Maps” geeft de route door voor navigatie. “Naar een andere app sturen” biedt ook HERE WeGo en een GPX-bestand, en een lijst met punten om te kopiëren voor Waze en Apple Maps."),
+ pl=dict(grp_full="Wyślij całą trasę", grp_dest="Waze i Apple Maps",
+  dest_note="Nie przyjmują trasy z innej aplikacji. Skopiuj punkty jako listę i dodaj je tam ręcznie. Wynik nie będzie dokładnie taki sam.",
+  copyList_note="Start, każdy punkt i cel, do wklejenia postój po postoju.",
+  h8="„Otwórz wybraną trasę w Mapach Google” przekazuje trasę do nawigacji. „Wyślij do innej aplikacji” oferuje też HERE WeGo i plik GPX oraz listę punktów do skopiowania dla Waze i Apple Maps."),
+ pt=dict(grp_full="Enviar a rota completa", grp_dest="Waze e Apple Maps",
+  dest_note="Não aceitam uma rota vinda de outra aplicação. Copie os pontos como lista e acrescente-os lá à mão. O resultado não será exatamente igual.",
+  copyList_note="A partida, cada ponto e o destino, para colar paragem a paragem.",
+  h8="«Abrir a rota escolhida no Google Maps» passa a rota para a navegação. «Enviar para outra aplicação» oferece também o HERE WeGo e um ficheiro GPX, e uma lista de pontos para copiar para o Waze e o Apple Maps."),
+)
+for _l, _d in _ADD3.items():
+    S[_l].update(_d)
+    for _k in ("waze_note", "apple_note"): S[_l].pop(_k, None)
