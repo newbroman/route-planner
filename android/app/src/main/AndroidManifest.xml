@@ -4,6 +4,14 @@
     <!-- Map tiles, routing and place search all come from the network. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Only for the "Use my current location" button. Asked for when it is first pressed;
+         the app works without it, and never reads location in the background. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+    <uses-feature android:name="android.hardware.location.network" android:required="false" />
+
     <!-- Lets the "Open in Google Maps" hand-off find an app for web links. -->
     <queries>
         <intent>

@@ -1,11 +1,16 @@
 package io.github.newbroman.routeplanner
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Color
+import android.net.Uri
 import android.os.Bundle
 import android.view.ViewGroup
+import android.webkit.GeolocationPermissions
 import android.webkit.JavascriptInterface
+import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
@@ -13,7 +18,9 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -29,6 +36,19 @@ import java.io.File
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
+
+    // The page's "Use my current location" button. Android asks the user the first time.
+    private var geoOrigin: String? = null
+    private var geoCallback: GeolocationPermissions.Callback? = null
+    private val askLocation =
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
+            geoCallback?.invoke(geoOrigin, granted.values.any { it }, false)
+            geoCallback = null
+        }
+
+    private fun hasLocationPermission() = LOCATION_PERMISSIONS.any {
+        ContextCompat.checkSelfPermission(this, it) == PackageManager.PERMISSION_GRANTED
+    }
 
     private val assetLoader by lazy {
         WebViewAssetLoader.Builder()
@@ -70,6 +90,7 @@ class MainActivity : AppCompatActivity() {
 
         with(webView.settings) {
             javaScriptEnabled = true
+            setGeolocationEnabled(true)
             domStorageEnabled = true
             useWideViewPort = true
             loadWithOverviewMode = true
@@ -96,6 +117,20 @@ class MainActivity : AppCompatActivity() {
                 return try {
                     startActivity(Intent(Intent.ACTION_VIEW, url)); true
                 } catch (e: Exception) { true }
+            }
+        }
+
+        webView.webChromeClient = object : WebChromeClient() {
+            override fun onGeolocationPermissionsShowPrompt(
+                origin: String,
+                callback: GeolocationPermissions.Callback
+            ) {
+                // Only the bundled page may have the location, and only with the user's say-so.
+                if (Uri.parse(origin).host != APP_HOST) { callback.invoke(origin, false, false); return }
+                if (hasLocationPermission()) { callback.invoke(origin, true, false); return }
+                geoCallback?.invoke(geoOrigin, false, false)
+                geoOrigin = origin; geoCallback = callback
+                askLocation.launch(LOCATION_PERMISSIONS)
             }
         }
 
@@ -157,6 +192,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     companion object {
+        private val LOCATION_PERMISSIONS = arrayOf(
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+        )
         private const val GPX_MIME = "application/gpx+xml"
         private const val MAX_GPX_CHARS = 5_000_000
         private const val APP_HOST = "appassets.androidplatform.net"

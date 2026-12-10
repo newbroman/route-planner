@@ -443,3 +443,40 @@ _ADD3 = dict(
 for _l, _d in _ADD3.items():
     S[_l].update(_d)
     for _k in ("waze_note", "apple_note"): S[_l].pop(_k, None)
+
+# ---- 0.5.0: use the device's current location as start or destination ----
+_ADD4 = dict(
+ en=dict(useLoc="Use my current location", locating="Finding your location…",
+  loc_denied="Location is switched off or not allowed. Allow it for Whichway and try again.",
+  loc_fail="Could not get your location. Try again, or search instead.",
+  h1="Set your start (A) and your destination (B): search for a place, tap the map, or press the ◎ button to use where you are now."),
+ fr=dict(useLoc="Utiliser ma position actuelle", locating="Recherche de votre position…",
+  loc_denied="La localisation est désactivée ou refusée. Autorisez-la pour Whichway et réessayez.",
+  loc_fail="Impossible d’obtenir votre position. Réessayez ou faites une recherche.",
+  h1="Fixez le départ (A) et l’arrivée (B) : cherchez un lieu, touchez la carte, ou appuyez sur le bouton ◎ pour utiliser votre position actuelle."),
+ de=dict(useLoc="Meinen aktuellen Standort verwenden", locating="Standort wird ermittelt…",
+  loc_denied="Der Standort ist ausgeschaltet oder nicht erlaubt. Erlauben Sie ihn für Whichway und versuchen Sie es erneut.",
+  loc_fail="Der Standort konnte nicht ermittelt werden. Versuchen Sie es erneut oder nutzen Sie die Suche.",
+  h1="Legen Sie Start (A) und Ziel (B) fest: Suchen Sie einen Ort, tippen Sie auf die Karte oder drücken Sie die Taste ◎, um Ihren aktuellen Standort zu verwenden."),
+ es=dict(useLoc="Usar mi ubicación actual", locating="Buscando tu ubicación…",
+  loc_denied="La ubicación está desactivada o no permitida. Permítela para Whichway e inténtalo de nuevo.",
+  loc_fail="No se pudo obtener tu ubicación. Inténtalo de nuevo o usa la búsqueda.",
+  h1="Fija el origen (A) y el destino (B): busca un lugar, toca el mapa o pulsa el botón ◎ para usar donde estás ahora."),
+ it=dict(useLoc="Usa la mia posizione attuale", locating="Ricerca della tua posizione…",
+  loc_denied="La posizione è disattivata o non consentita. Consentila per Whichway e riprova.",
+  loc_fail="Impossibile ottenere la tua posizione. Riprova oppure usa la ricerca.",
+  h1="Imposta la partenza (A) e l’arrivo (B): cerca un luogo, tocca la mappa oppure premi il pulsante ◎ per usare il punto in cui ti trovi."),
+ nl=dict(useLoc="Mijn huidige locatie gebruiken", locating="Je locatie zoeken…",
+  loc_denied="Locatie staat uit of is niet toegestaan. Sta die toe voor Whichway en probeer het opnieuw.",
+  loc_fail="Je locatie kon niet worden bepaald. Probeer het opnieuw of gebruik de zoekfunctie.",
+  h1="Kies je vertrekpunt (A) en je bestemming (B): zoek een plaats, tik op de kaart of druk op de knop ◎ om te gebruiken waar je nu bent."),
+ pl=dict(useLoc="Użyj mojej bieżącej lokalizacji", locating="Ustalam Twoją lokalizację…",
+  loc_denied="Lokalizacja jest wyłączona lub niedozwolona. Zezwól na nią dla Whichway i spróbuj ponownie.",
+  loc_fail="Nie udało się ustalić lokalizacji. Spróbuj ponownie albo skorzystaj z wyszukiwania.",
+  h1="Ustaw start (A) i cel (B): wyszukaj miejsce, dotknij mapy albo naciśnij przycisk ◎, aby użyć miejsca, w którym teraz jesteś."),
+ pt=dict(useLoc="Usar a minha localização atual", locating="A procurar a sua localização…",
+  loc_denied="A localização está desligada ou não é permitida. Permita-a para o Whichway e tente de novo.",
+  loc_fail="Não foi possível obter a sua localização. Tente de novo ou use a pesquisa.",
+  h1="Defina a partida (A) e o destino (B): pesquise um local, toque no mapa ou prima o botão ◎ para usar o sítio onde está agora."),
+)
+for _l, _d in _ADD4.items(): S[_l].update(_d)

@@ -178,3 +178,9 @@ Not checked, written from memory: Nominatim limits, Apple's annual fee, Cloudfla
 - Android: the GPX file is handed to other apps through the system share/open sheet (FileProvider, `WhichwayNative.shareGpx`). Not yet tried on a real phone.
 - Play tracks on 10 Dec: internal 0.3.1; closed (Alpha, UK) 0.3.0 live; open test (UK + EU/EEA, 31 countries) 0.3.0 submitted for review. Testers list "Whichway testers" on the internal track. Internal join link is /apps/internaltest/<track id>; /apps/testing/<package> is the closed/open link.
 - 0.4.2 (decision, 10 Dec): offer Google Maps, HERE WeGo and a GPX file as hand-offs. Waze and Apple Maps are not offered as links; the chooser gives "Copy the points as a list" for them and says the result will not be a perfect match.
+
+## Added in 0.5.0 (10 Dec 2026)
+
+- "Use my current location" button (◎) beside the start and destination boxes. Web: browser geolocation. Android: ACCESS_FINE_LOCATION and ACCESS_COARSE_LOCATION, asked for on first press, foreground only; the app works if it is refused.
+- Privacy policy updated the same day: location section, "Send to another app" section, permissions wording.
+- To do before 0.5.0 goes beyond internal testing: update the Play Data safety form to declare Location (the position is sent to the routing and place-search services when used as a start or destination), and check the store listing's privacy answers still match.

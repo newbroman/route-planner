@@ -31,6 +31,7 @@ When you have chosen, save the journey by name to bring it up later, or hand the
 • Time and distance for every route, and the difference from the fastest
 • Save journeys by name on your phone
 • Open the chosen route in Google Maps
+• Start from where you are with one tap, or search, or tap the map
 • Miles or kilometres, and it works for journeys anywhere in the world
 • In English, French, German, Spanish, Italian, Dutch, Polish and Portuguese
 • Send the route to Google Maps, HERE WeGo or a GPX file (OsmAnd) for turn-by-turn directions. Waze and Apple Maps cannot take a route from another app, so Whichway gives you the points as a list to add there by hand; it will not be a perfect match
