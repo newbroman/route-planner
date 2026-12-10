@@ -140,6 +140,7 @@ textarea{min-height:70px;font-size:12.5px;font-family:ui-monospace,Menlo,Consola
     <div class="row"><b style="flex:1;font-size:17px" data-i18n="h_title"></b><button id="helpClose" data-i18n="close"></button></div>
     <ol id="helpList"></ol>
     <p id="helpNote" data-i18n="h_note"></p>
+    <p id="appVer" style="font-size:12px;color:#8a93a0;margin:8px 0 0">Whichway 0.3.1</p>
   </div>
 </div>
 
@@ -459,9 +460,17 @@ async function search(which){
   const q=inp.value.trim(); if(!q) return;
   box.textContent=t('searching');
   try{
-    const bb=map.getBounds();
-    const r=await fetch(GEOCODER+'search?format=jsonv2&limit=5&accept-language='+lang+'&viewbox='+[bb.getWest(),bb.getNorth(),bb.getEast(),bb.getSouth()].map(v=>v.toFixed(3)).join(',')+'&q='+encodeURIComponent(q));
-    const j=await r.json();
+    // Favour places near the visible map, but only when the map has a real, sensible area
+    // (it has none when the list is full screen, and the service rejects an empty box).
+    let vb='';
+    const sz=map.getSize();
+    if(sz.x>50&&sz.y>50){
+      const bb=map.getBounds(), w=bb.getWest(), e=bb.getEast(), n=bb.getNorth(), so=bb.getSouth();
+      if(e-w>0.01&&n-so>0.01&&e-w<360&&w>=-180&&e<=180) vb='&viewbox='+[w,n,e,so].map(v=>v.toFixed(3)).join(',');
+    }
+    const url=GEOCODER+'search?format=jsonv2&limit=5&accept-language='+lang+'&q='+encodeURIComponent(q);
+    let j=await (await fetch(url+vb)).json();
+    if(vb&&!Array.isArray(j)) j=await (await fetch(url)).json();
     box.textContent='';
     if(!Array.isArray(j)||!j.length){box.textContent=t('noMatches');return}
     for(const it of j){
