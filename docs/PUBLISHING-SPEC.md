@@ -170,3 +170,10 @@ Not checked, written from memory: Nominatim limits, Apple's annual fee, Cloudfla
 - Eight languages: English, French, German, Spanish, Italian, Dutch, Polish, Portuguese. The app follows the device language and has a picker at the foot of the list. Wording lives in `tools/strings.py`; run `python3 tools/build-i18n.py` after editing it.
 - The translations were written by Claude and have not been checked by native speakers.
 - Not translated: the Play store listing, privacy policy and terms of use.
+
+## Added in 0.3.1 and 0.4.0 (10 Dec 2026)
+
+- 0.3.1: place search failed whenever the list was full screen (the app sent an empty map area). Fixed. Version number now shown at the foot of the "How to use" screen.
+- 0.4.0: "Send to another app" under the Google Maps button. Waze (destination only: Waze links cannot carry via points), HERE WeGo (whole route, via points as stops), Apple Maps (start and destination, shown on Apple devices only), and a GPX file (route points plus the exact line) for OsmAnd, Organic Maps, Locus, TomTom, Garmin and similar.
+- Android: the GPX file is handed to other apps through the system share/open sheet (FileProvider, `WhichwayNative.shareGpx`). Not yet tried on a real phone.
+- Play tracks on 10 Dec: internal 0.3.1; closed (Alpha, UK) 0.3.0 live; open test (UK + EU/EEA, 31 countries) 0.3.0 submitted for review. Testers list "Whichway testers" on the internal track. Internal join link is /apps/internaltest/<track id>; /apps/testing/<package> is the closed/open link.

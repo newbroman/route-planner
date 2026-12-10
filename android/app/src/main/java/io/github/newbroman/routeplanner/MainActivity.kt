@@ -5,6 +5,7 @@ import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.view.ViewGroup
+import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
@@ -13,10 +14,12 @@ import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewAssetLoader
+import java.io.File
 
 /**
  * Wraps the Whichway web app (bundled in assets/) in a WebView.
@@ -96,6 +99,10 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        // The page calls WhichwayNative.shareGpx(...) for "Send to another app".
+        // Only the bundled page ever loads in this WebView; other links open outside it.
+        webView.addJavascriptInterface(Bridge(), "WhichwayNative")
+
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 if (webView.canGoBack()) webView.goBack() else finish()
@@ -115,7 +122,43 @@ class MainActivity : AppCompatActivity() {
         super.onRestoreInstanceState(savedInstanceState); webView.restoreState(savedInstanceState)
     }
 
+    private inner class Bridge {
+        /** Writes the route to a GPX file and offers it to the phone's navigation apps. */
+        @JavascriptInterface
+        fun shareGpx(fileName: String, xml: String) {
+            if (xml.length > MAX_GPX_CHARS) return
+            val safe = fileName.replace(Regex("[^\\p{L}\\p{N} ._-]"), " ").trim().take(80)
+                .ifEmpty { "Whichway route.gpx" }
+                .let { if (it.endsWith(".gpx", ignoreCase = true)) it else "$it.gpx" }
+            runOnUiThread {
+                try {
+                    val dir = File(cacheDir, "routes").apply { mkdirs() }
+                    dir.listFiles()?.forEach { it.delete() }
+                    val file = File(dir, safe).apply { writeText(xml, Charsets.UTF_8) }
+                    val uri = FileProvider.getUriForFile(this@MainActivity, "$packageName.files", file)
+                    val grant = Intent.FLAG_GRANT_READ_URI_PERMISSION
+                    val send = Intent(Intent.ACTION_SEND).apply {
+                        type = GPX_MIME
+                        putExtra(Intent.EXTRA_STREAM, uri)
+                        clipData = android.content.ClipData.newRawUri(safe, uri)
+                        addFlags(grant)
+                    }
+                    val open = Intent(Intent.ACTION_VIEW).apply {
+                        setDataAndType(uri, GPX_MIME)
+                        addFlags(grant)
+                    }
+                    val chooser = Intent.createChooser(send, null).apply {
+                        putExtra(Intent.EXTRA_ALTERNATE_INTENTS, arrayOf(open))
+                    }
+                    startActivity(chooser)
+                } catch (e: Exception) { /* nothing to hand over; the page stays as it was */ }
+            }
+        }
+    }
+
     companion object {
+        private const val GPX_MIME = "application/gpx+xml"
+        private const val MAX_GPX_CHARS = 5_000_000
         private const val APP_HOST = "appassets.androidplatform.net"
         private const val BAR_COLOUR = "#16233a"
     }
