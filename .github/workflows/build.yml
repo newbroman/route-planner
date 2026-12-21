@@ -1,0 +1,54 @@
+# Builds the signed Whichway app bundle (and APK) on GitHub. No computer of Martin's is involved.
+# Runs on every push to main, by hand, and from release.yml, which sends the bundle to Google Play.
+#
+# Secrets (Settings > Secrets and variables > Actions), set once by Martin from ~/keys/route-planner/:
+#   WHICHWAY_KEYSTORE_B64       upload.keystore, base64
+#   WHICHWAY_KEYSTORE_PASSWORD  its password (store and key share it; alias "upload")
+# Without them the build still runs, but the bundle is unsigned and cannot go to Play.
+name: Build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Android SDK
+        run: |
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/android-sdk}}"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+          echo "sdk.dir=$SDK" > android/local.properties
+      - name: Signing key
+        # build.gradle.kts reads ~/keys/route-planner/signing.properties, as on the L14
+        env:
+          KEYSTORE_B64: ${{ secrets.WHICHWAY_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.WHICHWAY_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then echo "::warning::No signing secrets: the bundle is unsigned"; exit 0; fi
+          D="$HOME/keys/route-planner"; mkdir -p "$D"; chmod 700 "$D"
+          echo "$KEYSTORE_B64" | base64 -d > "$D/upload.keystore"
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=upload\nkeyPassword=%s\n' "$D/upload.keystore" "$KEYSTORE_PASSWORD" "$KEYSTORE_PASSWORD" > "$D/signing.properties"
+      - name: Build
+        run: |
+          cd android && chmod +x gradlew
+          ./gradlew --no-daemon :app:bundleRelease :app:assembleRelease
+          cp app/build/outputs/bundle/release/app-release.aab ../Whichway.aab
+          cp app/build/outputs/apk/release/app-release*.apk ../Whichway.apk
+          grep -oE 'versionName = "[^"]+"|versionCode = [0-9]+' app/build.gradle.kts >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: Whichway-aab
+          path: Whichway.aab
+      - uses: actions/upload-artifact@v5
+        with:
+          name: Whichway-apk
+          path: Whichway.apk

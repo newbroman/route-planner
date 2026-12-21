@@ -1,0 +1,90 @@
+# Sends Whichway to Google Play. No computer of Martin's is involved.
+# Start it by hand only: Actions > Release > Run workflow (works from a phone). HQ's rule: nothing goes to
+# Google Play without Martin's go-ahead.
+#
+# New build: raise versionCode and versionName in android/app/build.gradle.kts, write the notes in
+# store/whatsnew/whatsnew-en-US (the listing's default language, at most 500 characters), leave promote_from at none.
+# A build already on Play (say Internal testing) goes to another track (say Production) with promote_from set to
+# the track it is on: nothing is built or uploaded (tools/play_promote.py). Play refuses a version code twice.
+#
+# Secrets: WHICHWAY_KEYSTORE_B64 and WHICHWAY_KEYSTORE_PASSWORD (build.yml), PLAY_SERVICE_ACCOUNT_JSON.
+name: Release
+on:
+  workflow_dispatch:
+    inputs:
+      track:
+        description: Play track (internal; alpha is Closed testing; beta is Open testing; production)
+        type: choice
+        default: internal
+        options: [internal, alpha, beta, production]
+      promote_from:
+        description: Promote the build already on this track instead of uploading a new one (none uploads)
+        type: choice
+        default: none
+        options: [none, internal, alpha, beta]
+      publish:
+        description: Publish to Play (untick to stop at the signed bundle)
+        type: boolean
+        default: true
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  build:
+    if: inputs.promote_from == 'none'
+    uses: ./.github/workflows/build.yml
+    secrets: inherit
+
+  publish:
+    needs: build
+    if: inputs.publish && inputs.promote_from == 'none'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - name: Read the version
+        id: v
+        run: |
+          name=$(grep -oP 'versionName = "\K[^"]+' android/app/build.gradle.kts)
+          code=$(grep -oP 'versionCode = \K[0-9]+' android/app/build.gradle.kts)
+          [ -n "$name" ] && [ -n "$code" ] || { echo "::error::could not read the version"; exit 1; }
+          ls store/whatsnew/whatsnew-* >/dev/null 2>&1 || { echo "::error::no release notes in store/whatsnew"; exit 1; }
+          echo "name=$name" >> "$GITHUB_OUTPUT"; echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "Whichway $name (code $code) to track ${{ inputs.track }}" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/download-artifact@v5
+        with:
+          name: Whichway-aab
+          path: bundle
+      - name: Check the bundle is signed
+        env:
+          PLAY_KEY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          [ -n "$PLAY_KEY" ] || { echo "::error::PLAY_SERVICE_ACCOUNT_JSON is not set"; exit 1; }
+          jarsigner -verify bundle/Whichway.aab | grep -q "jar verified" || { echo "::error::the bundle is not signed: are the WHICHWAY_KEYSTORE_* secrets set?"; exit 1; }
+          if jarsigner -verify -verbose -certs bundle/Whichway.aab | grep -q "CN=Android Debug"; then echo "::error::debug-signed bundle"; exit 1; fi
+      - name: Publish to Google Play
+        # r0adkll/upload-google-play v1.1.5, pinned to its commit because it is handed the Play key
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: io.github.newbroman.whichway
+          releaseFiles: bundle/Whichway.aab
+          track: ${{ inputs.track }}
+          status: completed
+          releaseName: ${{ steps.v.outputs.name }} (${{ steps.v.outputs.code }})
+          whatsNewDirectory: store/whatsnew
+
+  promote:
+    if: inputs.publish && inputs.promote_from != 'none'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Promote on Google Play
+        env:
+          PLAY_KEY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          [ -n "$PLAY_KEY" ] || { echo "::error::PLAY_SERVICE_ACCOUNT_JSON is not set"; exit 1; }
+          [ "${{ inputs.promote_from }}" != "${{ inputs.track }}" ] || { echo "::error::promote_from and track are the same"; exit 1; }
+          pip install --quiet google-auth requests
+          python3 tools/play_promote.py io.github.newbroman.whichway "${{ inputs.promote_from }}" "${{ inputs.track }}"
