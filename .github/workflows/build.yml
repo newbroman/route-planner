@@ -9,8 +9,18 @@ name: Build
 on:
   push:
     branches: [main]
+    paths-ignore:   # skip builds for record-only changes
+      - 'hq/**'
+      - '**/*.md'
+      - 'docs/**'
+      - 'store/listing.json'
+      - 'store/*.md'
   workflow_dispatch:
   workflow_call:
+# cancel superseded push builds; runs started by hand or called by release.yml are never cancelled
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -21,6 +31,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+          cache: gradle   # reuse Gradle downloads between runs
       - name: Android SDK
         run: |
           SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/android-sdk}}"
