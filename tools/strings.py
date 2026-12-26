@@ -3,7 +3,7 @@
 S = {}
 S['en'] = dict(
  journeyName_ph="Name this journey", journeyName_aria="Journey name", save="Save", savedJourneys="Saved journeys", newJourney="New journey",
- fromTo="From and to", start_ph="Start: search, or tap the map", start_aria="Start", end_ph="Destination: search, or tap the map", end_aria="Destination", find="Find",
+ fromTo="From and to", start_ph="Start", start_aria="Start", end_ph="Destination", end_aria="Destination", find="Find",
  routesHead="Routes to compare", unit_title="Switch between miles and kilometres", miles="miles", kilometres="kilometres",
  addRoute="+ Add route", suggest="Suggest alternatives", gmaps="Open selected route in Google Maps", close="Close",
  moveHead="Move a journey to another device", copyBtn="Copy current journey as text", io_ph="Paste journey text here, then press Import", io_aria="Journey text", imp="Import",
@@ -37,7 +37,7 @@ S['en'] = dict(
  h_note="Times do not include live traffic.")
 S['fr'] = dict(
  journeyName_ph="Nommez ce trajet", journeyName_aria="Nom du trajet", save="Enregistrer", savedJourneys="Trajets enregistrés", newJourney="Nouveau trajet",
- fromTo="Départ et arrivée", start_ph="Départ : cherchez ou touchez la carte", start_aria="Départ", end_ph="Arrivée : cherchez ou touchez la carte", end_aria="Arrivée", find="Chercher",
+ fromTo="Départ et arrivée", start_ph="Départ", start_aria="Départ", end_ph="Arrivée", end_aria="Arrivée", find="Chercher",
  routesHead="Itinéraires à comparer", unit_title="Passer des miles aux kilomètres", miles="miles", kilometres="kilomètres",
  addRoute="+ Ajouter un itinéraire", suggest="Proposer des variantes", gmaps="Ouvrir l’itinéraire choisi dans Google Maps", close="Fermer",
  moveHead="Transférer un trajet vers un autre appareil", copyBtn="Copier le trajet actuel sous forme de texte", io_ph="Collez ici le texte d’un trajet, puis appuyez sur Importer", io_aria="Texte du trajet", imp="Importer",
@@ -71,7 +71,7 @@ S['fr'] = dict(
  h_note="Les durées ne tiennent pas compte du trafic.")
 S['de'] = dict(
  journeyName_ph="Fahrt benennen", journeyName_aria="Name der Fahrt", save="Speichern", savedJourneys="Gespeicherte Fahrten", newJourney="Neue Fahrt",
- fromTo="Start und Ziel", start_ph="Start: suchen oder Karte antippen", start_aria="Start", end_ph="Ziel: suchen oder Karte antippen", end_aria="Ziel", find="Suchen",
+ fromTo="Start und Ziel", start_ph="Start", start_aria="Start", end_ph="Ziel", end_aria="Ziel", find="Suchen",
  routesHead="Routen im Vergleich", unit_title="Zwischen Meilen und Kilometern wechseln", miles="Meilen", kilometres="Kilometer",
  addRoute="+ Route hinzufügen", suggest="Alternativen vorschlagen", gmaps="Gewählte Route in Google Maps öffnen", close="Schließen",
  moveHead="Fahrt auf ein anderes Gerät übertragen", copyBtn="Aktuelle Fahrt als Text kopieren", io_ph="Text einer Fahrt hier einfügen, dann Importieren drücken", io_aria="Text der Fahrt", imp="Importieren",
@@ -105,7 +105,7 @@ S['de'] = dict(
  h_note="Die Zeiten berücksichtigen keinen Live-Verkehr.")
 S['es'] = dict(
  journeyName_ph="Pon nombre a este viaje", journeyName_aria="Nombre del viaje", save="Guardar", savedJourneys="Viajes guardados", newJourney="Nuevo viaje",
- fromTo="Origen y destino", start_ph="Origen: busca o toca el mapa", start_aria="Origen", end_ph="Destino: busca o toca el mapa", end_aria="Destino", find="Buscar",
+ fromTo="Origen y destino", start_ph="Origen", start_aria="Origen", end_ph="Destino", end_aria="Destino", find="Buscar",
  routesHead="Rutas para comparar", unit_title="Cambiar entre millas y kilómetros", miles="millas", kilometres="kilómetros",
  addRoute="+ Añadir ruta", suggest="Sugerir alternativas", gmaps="Abrir la ruta elegida en Google Maps", close="Cerrar",
  moveHead="Pasar un viaje a otro dispositivo", copyBtn="Copiar el viaje actual como texto", io_ph="Pega aquí el texto de un viaje y pulsa Importar", io_aria="Texto del viaje", imp="Importar",
@@ -139,7 +139,7 @@ S['es'] = dict(
  h_note="Los tiempos no incluyen el tráfico.")
 S['it'] = dict(
  journeyName_ph="Dai un nome a questo viaggio", journeyName_aria="Nome del viaggio", save="Salva", savedJourneys="Viaggi salvati", newJourney="Nuovo viaggio",
- fromTo="Partenza e arrivo", start_ph="Partenza: cerca o tocca la mappa", start_aria="Partenza", end_ph="Arrivo: cerca o tocca la mappa", end_aria="Arrivo", find="Cerca",
+ fromTo="Partenza e arrivo", start_ph="Partenza", start_aria="Partenza", end_ph="Arrivo", end_aria="Arrivo", find="Cerca",
  routesHead="Percorsi da confrontare", unit_title="Passa da miglia a chilometri", miles="miglia", kilometres="chilometri",
  addRoute="+ Aggiungi percorso", suggest="Suggerisci alternative", gmaps="Apri il percorso scelto in Google Maps", close="Chiudi",
  moveHead="Sposta un viaggio su un altro dispositivo", copyBtn="Copia il viaggio attuale come testo", io_ph="Incolla qui il testo di un viaggio, poi premi Importa", io_aria="Testo del viaggio", imp="Importa",
@@ -173,7 +173,7 @@ S['it'] = dict(
  h_note="I tempi non includono il traffico.")
 S['nl'] = dict(
  journeyName_ph="Geef deze rit een naam", journeyName_aria="Naam van de rit", save="Opslaan", savedJourneys="Opgeslagen ritten", newJourney="Nieuwe rit",
- fromTo="Van en naar", start_ph="Vertrek: zoek of tik op de kaart", start_aria="Vertrek", end_ph="Bestemming: zoek of tik op de kaart", end_aria="Bestemming", find="Zoek",
+ fromTo="Van en naar", start_ph="Vertrek", start_aria="Vertrek", end_ph="Bestemming", end_aria="Bestemming", find="Zoek",
  routesHead="Routes om te vergelijken", unit_title="Wissel tussen mijlen en kilometers", miles="mijlen", kilometres="kilometers",
  addRoute="+ Route toevoegen", suggest="Alternatieven voorstellen", gmaps="Gekozen route openen in Google Maps", close="Sluiten",
  moveHead="Een rit naar een ander apparaat overzetten", copyBtn="Huidige rit als tekst kopiëren", io_ph="Plak hier de tekst van een rit en druk op Importeren", io_aria="Tekst van de rit", imp="Importeren",
@@ -207,7 +207,7 @@ S['nl'] = dict(
  h_note="De tijden zijn zonder actueel verkeer.")
 S['pl'] = dict(
  journeyName_ph="Nazwij tę podróż", journeyName_aria="Nazwa podróży", save="Zapisz", savedJourneys="Zapisane podróże", newJourney="Nowa podróż",
- fromTo="Skąd i dokąd", start_ph="Start: wyszukaj lub dotknij mapy", start_aria="Start", end_ph="Cel: wyszukaj lub dotknij mapy", end_aria="Cel", find="Szukaj",
+ fromTo="Skąd i dokąd", start_ph="Start", start_aria="Start", end_ph="Cel", end_aria="Cel", find="Szukaj",
  routesHead="Trasy do porównania", unit_title="Przełącz między milami a kilometrami", miles="mile", kilometres="kilometry",
  addRoute="+ Dodaj trasę", suggest="Zaproponuj inne trasy", gmaps="Otwórz wybraną trasę w Mapach Google", close="Zamknij",
  moveHead="Przenieś podróż na inne urządzenie", copyBtn="Skopiuj bieżącą podróż jako tekst", io_ph="Wklej tutaj tekst podróży, a potem naciśnij Importuj", io_aria="Tekst podróży", imp="Importuj",
@@ -241,7 +241,7 @@ S['pl'] = dict(
  h_note="Czasy nie uwzględniają bieżącego ruchu.")
 S['pt'] = dict(
  journeyName_ph="Dê um nome a esta viagem", journeyName_aria="Nome da viagem", save="Guardar", savedJourneys="Viagens guardadas", newJourney="Nova viagem",
- fromTo="Partida e destino", start_ph="Partida: pesquise ou toque no mapa", start_aria="Partida", end_ph="Destino: pesquise ou toque no mapa", end_aria="Destino", find="Procurar",
+ fromTo="Partida e destino", start_ph="Partida", start_aria="Partida", end_ph="Destino", end_aria="Destino", find="Procurar",
  routesHead="Rotas para comparar", unit_title="Alternar entre milhas e quilómetros", miles="milhas", kilometres="quilómetros",
  addRoute="+ Adicionar rota", suggest="Sugerir alternativas", gmaps="Abrir a rota escolhida no Google Maps", close="Fechar",
  moveHead="Passar uma viagem para outro dispositivo", copyBtn="Copiar a viagem atual como texto", io_ph="Cole aqui o texto de uma viagem e toque em Importar", io_aria="Texto da viagem", imp="Importar",
@@ -533,3 +533,32 @@ _ADD5 = dict(
   privacy="Política de privacidade", terms="Termos de utilização", version="Versão {0}"),
 )
 for _l, _d in _ADD5.items(): S[_l].update(_d)
+
+# Keyboard and screen-reader wording.
+_ADD6 = dict(
+ en=dict(map_aria="Map. Arrow keys move it, plus and minus zoom, Enter places a point at the centre.",
+  mk_move="{0}. Arrow keys move it.", mk_via="{0}. Arrow keys move it, Delete removes it.", found="Places found: {0}.",
+  h9="With a keyboard, press Tab to reach the map, move it with the arrow keys, and press Enter to place a point at the cross in the centre. On a marker, the arrow keys move it, and Delete removes a numbered point."),
+ fr=dict(map_aria="Carte. Les flèches la déplacent, plus et moins règlent le zoom, Entrée place un point au centre.",
+  mk_move="{0}. Les flèches le déplacent.", mk_via="{0}. Les flèches le déplacent, Suppr le supprime.", found="Lieux trouvés : {0}.",
+  h9="Au clavier, appuyez sur Tab pour atteindre la carte, déplacez-la avec les flèches et appuyez sur Entrée pour placer un point sur la croix au centre. Sur un repère, les flèches le déplacent et Suppr supprime un point numéroté."),
+ de=dict(map_aria="Karte. Pfeiltasten verschieben sie, Plus und Minus zoomen, die Eingabetaste setzt einen Punkt in die Mitte.",
+  mk_move="{0}. Mit den Pfeiltasten verschieben.", mk_via="{0}. Mit den Pfeiltasten verschieben, mit Entf entfernen.", found="Gefundene Orte: {0}.",
+  h9="Mit der Tastatur: Gehen Sie mit der Tabulatortaste zur Karte, verschieben Sie sie mit den Pfeiltasten und drücken Sie die Eingabetaste, um am Kreuz in der Mitte einen Punkt zu setzen. Eine Markierung verschieben Sie mit den Pfeiltasten; Entf entfernt einen nummerierten Punkt."),
+ es=dict(map_aria="Mapa. Las flechas lo mueven, más y menos cambian el zoom, Intro coloca un punto en el centro.",
+  mk_move="{0}. Las flechas lo mueven.", mk_via="{0}. Las flechas lo mueven, Supr lo quita.", found="Lugares encontrados: {0}.",
+  h9="Con el teclado, pulsa Tab para llegar al mapa, muévelo con las flechas y pulsa Intro para colocar un punto en la cruz del centro. En un marcador, las flechas lo mueven y Supr quita un punto numerado."),
+ it=dict(map_aria="Mappa. Le frecce la spostano, più e meno regolano lo zoom, Invio mette un punto al centro.",
+  mk_move="{0}. Le frecce lo spostano.", mk_via="{0}. Le frecce lo spostano, Canc lo rimuove.", found="Luoghi trovati: {0}.",
+  h9="Con la tastiera, premi Tab per raggiungere la mappa, spostala con le frecce e premi Invio per mettere un punto sulla croce al centro. Su un segnaposto, le frecce lo spostano e Canc rimuove un punto numerato."),
+ nl=dict(map_aria="Kaart. Pijltjestoetsen verschuiven de kaart, plus en min zoomen, Enter zet een punt in het midden.",
+  mk_move="{0}. Verplaatsen met de pijltjestoetsen.", mk_via="{0}. Verplaatsen met de pijltjestoetsen, verwijderen met Delete.", found="Gevonden plaatsen: {0}.",
+  h9="Met het toetsenbord: ga met Tab naar de kaart, verschuif die met de pijltjestoetsen en druk op Enter om een punt op het kruis in het midden te zetten. Een markering verplaats je met de pijltjestoetsen; Delete verwijdert een genummerd punt."),
+ pl=dict(map_aria="Mapa. Strzałki ją przesuwają, plus i minus zmieniają powiększenie, Enter dodaje punkt na środku.",
+  mk_move="{0}. Strzałki przesuwają znacznik.", mk_via="{0}. Strzałki przesuwają punkt, Delete go usuwa.", found="Znalezione miejsca: {0}.",
+  h9="Na klawiaturze: klawiszem Tab przejdź do mapy, przesuń ją strzałkami i naciśnij Enter, aby dodać punkt w miejscu krzyżyka na środku. Znacznik przesuwasz strzałkami, a Delete usuwa numerowany punkt."),
+ pt=dict(map_aria="Mapa. As setas movem-no, mais e menos ajustam o zoom, Enter coloca um ponto no centro.",
+  mk_move="{0}. As setas movem o marcador.", mk_via="{0}. As setas movem o ponto, Delete remove-o.", found="Locais encontrados: {0}.",
+  h9="Com o teclado, prima Tab para chegar ao mapa, mova-o com as setas e prima Enter para colocar um ponto na cruz ao centro. Num marcador, as setas movem-no e Delete remove um ponto numerado."),
+)
+for _l, _d in _ADD6.items(): S[_l].update(_d)
