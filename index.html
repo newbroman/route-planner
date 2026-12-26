@@ -383,7 +383,16 @@ function placePoint(ll){
   else if(!plan.end){setPoint('end',ll);fit()}
   else addVia(ll);
 }
-map.on('click',e=>placePoint(e.latlng));
+// A double tap zooms, so a single tap waits a moment to be sure it is one before it adds a point.
+let tapped=null;
+function endTap(place){if(!tapped) return;const w=tapped;tapped=null;clearTimeout(w.timer);if(place&&w.plan===plan) placePoint(w.ll)}
+function tapPoint(e){
+  if(e.originalEvent&&e.originalEvent.detail>1){endTap(false);return}
+  endTap(true);
+  tapped={ll:e.latlng,plan,timer:setTimeout(()=>endTap(true),320)};
+}
+map.on('click',tapPoint);
+map.on('dblclick',()=>endTap(false));
 // Leaflet focuses the map on every tap, so the keyboard cross follows the last input used, not focus alone.
 document.addEventListener('keydown',()=>{document.documentElement.dataset.keys=''},true);
 document.addEventListener('pointerdown',()=>{delete document.documentElement.dataset.keys},true);
@@ -441,7 +450,7 @@ function draw(){
     const on=o===act;
     L.polyline(o._geom,{color:'#fff',weight:on?9:7,opacity:on?.95:.7,interactive:false}).addTo(lineLayer);
     L.polyline(o._geom,{color:o.color,weight:on?5:4,opacity:on?1:.7}).addTo(lineLayer)
-      .on('click',e=>{L.DomEvent.stop(e); if(on) addVia(e.latlng); else setActive(o.id)});
+      .on('click',e=>{L.DomEvent.stop(e); if(on) tapPoint(e); else setActive(o.id)});
   }
   if(plan.start) pin(plan.start,'A',null,ll=>setPoint('start',ll),'A: '+t('start_aria'));
   if(plan.end) pin(plan.end,'B',null,ll=>setPoint('end',ll),'B: '+t('end_aria'));
