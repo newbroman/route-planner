@@ -1,1 +1,5 @@
-Help now has acknowledgements for the map, routing and search services Whichway uses, links to the privacy policy and terms, and shows the app version.
+New phone layout: compare several routes at a glance, with bigger buttons that are easier to tap. Turn your phone sideways to see the list and map side by side.
+
+Fixed: double-tapping the map now zooms without adding a point, saved journeys always open showing the whole route, and slow route servers no longer leave you waiting.
+
+Easier to use with a keyboard or screen reader.

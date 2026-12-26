@@ -10,7 +10,7 @@ Text entered in Play Console on 9 December 2026. Images in this folder are for u
 | `video-thumbnail-1280x720.jpg` | YouTube video thumbnail for the promo video |
 | `whichway-promo.mp4` | Upload to YouTube (public or unlisted, ads off), then paste the YouTube link into Video |
 
-Regenerate the images with `make-images.js` (Playwright; its paths assume the cloud build workspace and need adjusting to run elsewhere). The video is made by `make-video.js` filming `video-page.html`, then joined with ffmpeg.
+Retake the phone screenshots with `node store/make-phone-shots.mjs` (needs only Node 22 and Chrome). `make-images.js` makes the icon and feature graphic (Playwright; its paths assume the cloud build workspace and need adjusting to run elsewhere; its phone screenshots are for the layout before 0.6.0). The video is made by `make-video.js` filming `video-page.html`, then joined with ffmpeg.
 
 ## Short description
 
