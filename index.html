@@ -646,6 +646,12 @@ async function search(which){
 const fmtDur=s=>{const m=Math.round(s/60);return m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min'};
 const unitLen=()=>settings.unit==='km'?1000:1609.344;
 const num1=v=>v.toLocaleString(lang,{minimumFractionDigits:1,maximumFractionDigits:1});
+// Dates in the page's language, written the way the phone's region writes them. English with no region is British, not American.
+function dateLocale(){
+  const same=(navigator.languages||[navigator.language||'']).filter(l=>l.split('-')[0].toLowerCase()===lang);
+  return same.find(l=>l.includes('-'))||(lang==='en'?'en-GB':lang);
+}
+const fmtDate=d=>new Date(d).toLocaleDateString(dateLocale(),{day:'numeric',month:'short',year:'numeric'});
 const fmtDist=m=>{const v=m/unitLen();return (v<100?num1(v):Math.round(v).toLocaleString(lang))+' '+settings.unit};
 const label=p=>p?(p.label||p.lat.toFixed(4)+', '+p.lng.toFixed(4)):'';
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
@@ -778,7 +784,7 @@ function renderSaved(){
     const card=el('div','saved');
     card.appendChild(el('b',null,p.name||t('untitled')));
     const n=(p.options||[]).length;
-    card.appendChild(el('small',null,t('nRoutes',n)+(p.saved?' · '+t('savedOn',new Date(p.saved).toLocaleDateString(lang,{day:'numeric',month:'short',year:'numeric'})):'')));
+    card.appendChild(el('small',null,t('nRoutes',n)+(p.saved?' · '+t('savedOn',fmtDate(p.saved)):'')));
     const tools=el('div','tools'), open=el('button','primary',t('open')), del=el('button',null,t('delete'));
     open.onclick=()=>{const s=sanitize(p,true);if(s){loadPlan(s);closeBox('dlg')}};
     del.onclick=()=>confirmTap(del,()=>{const a=store.get(LS_PLANS)||{};delete a[p.id];store.set(LS_PLANS,JSON.stringify(a));renderSaved();$('dlgClose').focus()});

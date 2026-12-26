@@ -37,6 +37,7 @@ try{
   };
   await send('Emulation.setDeviceMetricsOverride',{width:360,height:720,deviceScaleFactor:3,mobile:true});
   await send('Emulation.setTouchEmulationEnabled',{enabled:true});
+  await send('Emulation.setUserAgentOverride',{userAgent:await run('navigator.userAgent'),acceptLanguage:'en-GB'}); // British dates
   const url=`http://127.0.0.1:${server.address().port}/index.html`;
   await send('Page.navigate',{url});
   await until(`location.href.includes('index.html')&&document.readyState==='complete'&&!!window.L`,'the page');
