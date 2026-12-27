@@ -4,13 +4,15 @@ Start here. Latest handover: [`HANDOVER_2026-12-27.md`](HANDOVER_2026-12-27.md).
 
 ## Now (27 December 2026)
 
-- **Play:** 0.7.0 (code 11) on Internal testing since 27 December. 0.5.1 (code 9) on production, open and closed testing.
+- **Play:** 0.7.0 (code 11) in production and on Internal testing since 27 December. 0.5.1 (code 9) on open and closed testing.
   Supporter products active: Supporter £1.99, Friend £4.99, Patron £9.99.
-- **Website:** `main`, 0.7.0.
-- **Next release:** 0.7.0 to production, once Martin has tried a payment, the Data safety form lists purchase history, and he
-  gives the go-ahead. It includes 0.6.0, which he checked on the Doogee.
-- **After that:** 0.8.0 (code 12), branch `design/headings-dark`: dark mode, headings for screen readers, map library served
-  from this site. From the December design audit. Needs Martin's yes to merge.
+- **Website:** `main`, 0.8.0 (code 12): dark mode, headings for screen readers, map library served from this site.
+- **Next release:** 0.8.0 to Play, on Martin's go-ahead.
+- **Not tested:** a supporter payment; dark mode on a phone; any screen reader.
+- **With Google:** the location permissions declaration, sent 27 December. Play's deadline is 28 January 2027. If the app
+  targets Android 17 (API 37), a one-time precise location must use Android's own location button.
+- **To check in the Console:** whether the new phone screenshots (`store/phone-*.png`) were ever uploaded. `listing.yml` sends
+  text only.
 - **Lead:** a new lead took over on 27 December, in Martin's app project.
 
 ## Tasks
@@ -35,6 +37,8 @@ Start here. Latest handover: [`HANDOVER_2026-12-27.md`](HANDOVER_2026-12-27.md).
 
 ## Log
 
+- 27 Dec: 0.8.0 merged (pull request 9), website only. 0.7.0 promoted to production, run 52108282211, and published the same
+  day. Data safety form updated with purchase history. Location permissions declaration sent.
 - 27 Dec: 0.7.0 merged (pull request 8) and sent to Internal testing, run 52089907575; products created, run 52090304427.
 - 27 Dec: Martin allows records-only changes to be merged without asking. App code, website and Play need his yes each time.
 - 27 Dec: `main` (with pull request 7) merged into `release/0.6.0`. Android build run 52082329409 passed. The page was tried
