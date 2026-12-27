@@ -70,7 +70,7 @@ class MainActivity : AppCompatActivity() {
             layoutParams = ViewGroup.LayoutParams(match, match)
         }
         webView = WebView(this).apply {
-            setBackgroundColor(Color.WHITE)
+            setBackgroundColor(ContextCompat.getColor(context, R.color.surface))
             layoutParams = FrameLayout.LayoutParams(match, match)
         }
         root.addView(webView)

@@ -49,7 +49,7 @@ section { background:var(--surface); border:1px solid var(--line); border-radius
 <li><strong>Place search.</strong> The text you type in a search box, and the position of a start or destination you set by tapping the map, are sent to the OpenStreetMap Foundation's Nominatim service to find the place or its name.</li>
 </ul>
 <p>As with any internet request, each of these services also sees your IP address and a short text identifying the app. They are run by other organisations under their own privacy policies, for example the <a href="https://osmfoundation.org/wiki/Privacy_Policy">OpenStreetMap Foundation's</a>. Requests are encrypted in transit (HTTPS). The developer has no access to them.</p>
-<p>The web page version is hosted by GitHub Pages and loads its map library from the cdnjs network, so GitHub and Cloudflare see your IP address when the page loads.</p>
+<p>The web page version is hosted by GitHub Pages, so GitHub sees your IP address when the page loads.</p>
 
 <h2>Your current location</h2>
 <p>Whichway reads your device's location only at the moment you press the "Use my current location" button (the target symbol) beside the start or destination box. It does not follow your position, and it does not read it in the background. The position it gets is used as that start or destination, so from then on it is treated like any other point on your route: it is stored on your device with the journey, sent to the routing service to work out routes, and sent to the place search service to find its name. The developer never receives it. If you do not press the button, your location is never read.</p>
