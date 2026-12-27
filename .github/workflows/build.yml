@@ -5,6 +5,7 @@
 #   WHICHWAY_KEYSTORE_B64       upload.keystore, base64
 #   WHICHWAY_KEYSTORE_PASSWORD  its password (store and key share it; alias "upload")
 # Without them the build still runs, but the bundle is unsigned and cannot go to Play.
+#   CARTO_API_KEY               map key for the CARTO style; without it the app leaves that style out
 name: Build
 on:
   push:
@@ -48,7 +49,13 @@ jobs:
           D="$HOME/keys/route-planner"; mkdir -p "$D"; chmod 700 "$D"
           echo "$KEYSTORE_B64" | base64 -d > "$D/upload.keystore"
           printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=upload\nkeyPassword=%s\n' "$D/upload.keystore" "$KEYSTORE_PASSWORD" "$KEYSTORE_PASSWORD" > "$D/signing.properties"
+      - name: Check the CARTO map key
+        env:
+          CARTO_API_KEY: ${{ secrets.CARTO_API_KEY }}
+        run: tools/check-carto-key.sh
       - name: Build
+        env:
+          CARTO_API_KEY: ${{ secrets.CARTO_API_KEY }}   # android/sync-assets.sh puts it in the app's page
         run: |
           cd android && chmod +x gradlew
           ./gradlew --no-daemon :app:bundleRelease :app:assembleRelease

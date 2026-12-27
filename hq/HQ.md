@@ -7,7 +7,7 @@ Start here. Latest handover: [`HANDOVER_2026-12-27.md`](HANDOVER_2026-12-27.md).
 - **Play:** 0.7.0 (code 11) in production and on Internal testing since 27 December. 0.5.1 (code 9) on open and closed testing.
   Supporter products active: Supporter £1.99, Friend £4.99, Patron £9.99.
 - **Website:** `main`, 0.8.0 (code 12): dark mode, headings for screen readers, map library served from this site.
-- **Next release:** 0.8.0 to Play, on Martin's go-ahead.
+- **Next release:** 0.8.1 (code 13, dark mode and the CARTO key) to Play, on Martin's go-ahead.
 - **Not tested:** a supporter payment; dark mode on a phone; any screen reader.
 - **With Google:** the location permissions declaration, sent 27 December. Play's deadline is 28 January 2027. If the app
   targets Android 17 (API 37), a one-time precise location must use Android's own location button.
@@ -17,9 +17,10 @@ Start here. Latest handover: [`HANDOVER_2026-12-27.md`](HANDOVER_2026-12-27.md).
 
 ## Tasks
 
-- CARTO map key: Martin to get one, limited to this website and app. CARTO now asks every user of its maps for a key; an
-  app that earns money counts as commercial, free up to 1,000,000 map images a month
-  (https://www.carto.com/legal/basemap-terms/). It never goes in the repo or a chat. (27 December)
+- CARTO map key: Martin has one, limited to this website and the app, kept in KeePassXC and as the GitHub secret
+  `CARTO_API_KEY` (27 December). `tools/add-carto-key.sh` puts it into the published page, never into the repo. The website
+  needs Settings > Pages > Source set to "GitHub Actions" before this is merged, because `pages.yml` then publishes the site.
+  Free up to 1,000,000 map images a month, commercial use included (https://www.carto.com/legal/basemap-terms/).
 
 ## Decided by Martin, 27 December 2026
 
