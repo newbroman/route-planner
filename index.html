@@ -12,15 +12,29 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Whichway">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="android/vendor/leaflet/leaflet.css">
 <style>
+/* Every colour of the page is here, light then dark. Route colours are in COLORS; markers and lines on the map stay the same in both. */
+:root{color-scheme:light dark;--ink:#1c2430;--text2:#48525f;--muted:#5b6675;--surface:#fff;--page:#f4f5f7;--soft:#f1f3f6;--line:#d5dae1;--edge:#c5ccd6;--field:#8a93a0;--map:#dde3ea;
+--blue:#1f4fd8;--blue2:#1a43b8;--link:#1f4fd8;--red:#b42318;--red-ink:#b42318;--green:#17602a;--off:#c5ccd6;--good:#e3f4e6;--good-ink:#17602a;--note:#fff4d6;--note-ink:#5c4400;--ring:transparent}
+@media (prefers-color-scheme:dark){
+:root{--ink:#e6ebf5;--text2:#c3ccdc;--muted:#a5b0c5;--surface:#182031;--page:#10151f;--soft:#232d42;--line:#2f3a50;--edge:#46536d;--field:#7d8aa5;--map:#2a3242;
+--blue:#2f5fe6;--blue2:#4a75f0;--link:#8fb0ff;--red:#c4372b;--red-ink:#ff9c91;--green:#1f7a38;--off:#3a465c;--good:#173a26;--good-ink:#9fe0b0;--note:#43360f;--note-ink:#ffe3a0;--ring:#e6ebf5}
+.leaflet-tile-pane{filter:brightness(.8)}
+.leaflet-bar a,.leaflet-bar a.leaflet-disabled,.leaflet-control-layers{background-color:var(--surface);color:var(--ink);border-color:var(--line)}
+.leaflet-bar a:hover,.leaflet-bar a:focus{background-color:var(--soft);color:var(--ink)}
+.leaflet-container .leaflet-control-attribution{background:rgba(24,32,49,.85);color:var(--text2)}
+}
+a{color:var(--link)}
+.leaflet-container .leaflet-control-attribution a{color:var(--link)}
+.vh{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1c2430;background:#f4f5f7}
+html,body{margin:0;height:100%;font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--page)}
 #app{display:flex;flex-direction:column;height:100vh;height:100dvh}
-#map{flex:1 1 50%;min-height:42vh;background:#dde3ea}
-#panel{flex:0 1 auto;max-height:58vh;overflow-y:auto;background:#fff;border-top:1px solid #d5dae1;padding:10px 12px 16px}
-#grip{flex:none;height:34px;display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;border-top:1px solid #d5dae1;cursor:row-resize;touch-action:none;user-select:none;-webkit-user-select:none;position:relative;padding:8px 14px 0;font-size:13px;color:#48525f}
-#grip::before{content:"";position:absolute;top:6px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:#8a93a0}
+#map{flex:1 1 50%;min-height:42vh;background:var(--map)}
+#panel{flex:0 1 auto;max-height:58vh;overflow-y:auto;background:var(--surface);border-top:1px solid var(--line);padding:10px 12px 16px}
+#grip{flex:none;height:34px;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--surface);border-top:1px solid var(--line);cursor:row-resize;touch-action:none;user-select:none;-webkit-user-select:none;position:relative;padding:8px 14px 0;font-size:13px;color:var(--text2)}
+#grip::before{content:"";position:absolute;top:6px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:var(--field)}
 #grip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #grip .sw{width:10px;height:10px;border-radius:3px}
 /* Phones and small tablets: map above list. A phone on its side has the width for the side-by-side layout. */
@@ -29,25 +43,25 @@ html,body{margin:0;height:100%;font:15px/1.4 system-ui,-apple-system,"Segoe UI",
 #app.s-map #panel{display:none}
 #app.s-map #map,#app.s-list #panel{flex:1 1 auto;max-height:none}
 #app.s-list #map{display:none}
-#app.s-map~#toast:not(:empty){display:block;position:fixed;left:12px;right:12px;bottom:46px;z-index:1500;background:#fff4d6;color:#5c4400;font-size:13.5px;border-radius:8px;padding:8px 10px;box-shadow:0 2px 8px rgba(28,36,48,.3)}
-#app.s-list #grip{border-top:0;border-bottom:1px solid #d5dae1}
+#app.s-map~#toast:not(:empty){display:block;position:fixed;left:12px;right:12px;bottom:46px;z-index:1500;background:var(--note);color:var(--note-ink);font-size:13.5px;border-radius:8px;padding:8px 10px;box-shadow:0 2px 8px rgba(28,36,48,.3)}
+#app.s-list #grip{border-top:0;border-bottom:1px solid var(--line)}
 #app.sized #map{min-height:0}
 #app.sized #panel{flex:none;max-height:none}
 }
 @media (min-width:820px),(min-width:600px) and (max-height:500px){
   #grip{display:none}
   #app{flex-direction:row-reverse}
-  #panel{flex:none;width:min(370px,50%);max-height:none;height:100%!important;border-top:0;border-right:1px solid #d5dae1}
+  #panel{flex:none;width:min(370px,50%);max-height:none;height:100%!important;border-top:0;border-right:1px solid var(--line)}
   #map{min-height:0;height:100%;flex:1 1 0}
 }
 button,input,textarea{font:inherit;color:inherit}
-button{border:1px solid #c5ccd6;background:#fff;border-radius:8px;padding:7px 11px;cursor:pointer;min-height:36px}
-button:hover{background:#f1f3f6}
-button.primary{background:#1f4fd8;border-color:#1f4fd8;color:#fff}
-button.primary:hover{background:#1a43b8}
-button.warn{background:#b42318;border-color:#b42318;color:#fff}
+button{border:1px solid var(--edge);background:var(--surface);border-radius:8px;padding:7px 11px;cursor:pointer;min-height:36px}
+button:hover{background:var(--soft)}
+button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+button.primary:hover{background:var(--blue2)}
+button.warn{background:var(--red);border-color:var(--red);color:#fff}
 button:disabled{opacity:.5;cursor:default}
-input[type=text],textarea{width:100%;border:1px solid #8a93a0;border-radius:8px;padding:7px 9px;background:#fff;min-height:36px}
+input[type=text],textarea{width:100%;border:1px solid var(--field);border-radius:8px;padding:7px 9px;background:var(--surface);min-height:36px}
 .row{display:flex;gap:6px;align-items:center;margin-bottom:6px}
 .row input{flex:1;min-width:0}
 .loc{flex:none;display:flex;align-items:center;justify-content:center;padding:6px 9px}
@@ -55,33 +69,34 @@ input[type=text],textarea{width:100%;border:1px solid #8a93a0;border-radius:8px;
 .cross .pip{fill:currentColor;stroke:none}
 #helpList .cross{width:1.25em;height:1.25em;vertical-align:-.25em}
 #supp button{display:flex;justify-content:space-between;gap:12px;width:100%;margin:0 0 6px;text-align:left}
-#supp p{font-size:13px;color:#3d4653;margin:0 0 8px}
+#supp p{font-size:13px;color:var(--text2);margin:0 0 8px}
 .loc.busy{opacity:.5}
-.dot{flex:none;width:26px;height:26px;border-radius:50%;background:#1c2430;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+.dot{flex:none;width:26px;height:26px;border-radius:50%;background:#1c2430;color:#fff;box-shadow:0 0 0 1.5px var(--ring);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
 .results button{display:block;width:100%;text-align:left;border-radius:6px;margin:0 0 4px;font-size:13.5px}
-.results{font-size:13.5px;color:#5b6675;margin:0 0 6px 32px}
+.results{font-size:13.5px;color:var(--muted);margin:0 0 6px 32px}
 .results:empty{display:none}
-#status{font-size:13.5px;color:#48525f;background:#f1f4f9;border-radius:8px;padding:8px 10px;margin:8px 0}
-#status.flash{background:#fff4d6;color:#5c4400;position:sticky;top:0;bottom:0;z-index:1;box-shadow:0 2px 8px rgba(28,36,48,.18)}
+#status{font-size:13.5px;color:var(--text2);background:var(--soft);border-radius:8px;padding:8px 10px;margin:8px 0}
+#status.flash{background:var(--note);color:var(--note-ink);position:sticky;top:0;bottom:0;z-index:1;box-shadow:0 2px 8px rgba(28,36,48,.18)}
 #toast{display:none}
 #say{position:fixed;top:0;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #map:focus-visible,.leaflet-marker-icon:focus-visible{outline:none}
 [data-keys] #map:focus-visible::after{content:"";position:absolute;inset:0;z-index:650;pointer-events:none;border:3px solid #1f4fd8;background:linear-gradient(#1c2430,#1c2430) center/2px 30px no-repeat,linear-gradient(#1c2430,#1c2430) center/30px 2px no-repeat;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff)}
 [data-keys] .leaflet-marker-icon:focus-visible{outline:3px solid #1f4fd8;outline-offset:2px;border-radius:50%}
 h2.withunit{display:flex;align-items:center;justify-content:space-between}
-h2.withunit button{font-size:12px;min-height:26px;padding:2px 10px;text-transform:none;letter-spacing:0;color:#1c2430}
-h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:#6a7482;margin:14px 0 6px}
-.opt{border:1px solid #d5dae1;border-radius:10px;padding:8px 10px;margin-bottom:6px;cursor:pointer;background:#fff}
-.opt.on{border-color:#1c2430;box-shadow:0 0 0 1px #1c2430}
+h2.withunit button{font-size:12px;min-height:26px;padding:2px 10px;text-transform:none;letter-spacing:0;color:var(--ink)}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:14px 0 6px}
+h2.title{flex:1;margin:0;font-size:17px;text-transform:none;letter-spacing:0;color:inherit}
+.opt{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px;cursor:pointer;background:var(--surface)}
+.opt.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
 .opt .top{display:flex;align-items:center;gap:8px}
-.sw{flex:none;width:14px;height:14px;border-radius:4px}
+.sw{flex:none;width:14px;height:14px;border-radius:4px;box-shadow:0 0 0 1.5px var(--ring)}
 .opt .nm{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .opt button.nm{border:0;background:none;padding:0;min-height:0;text-align:left;border-radius:4px}
 .opt .fig{font-variant-numeric:tabular-nums;white-space:nowrap}
-.opt .sub{font-size:13px;color:#5b6675;margin-top:3px;display:flex;gap:8px;flex-wrap:wrap}
-.badge{font-size:12px;border-radius:20px;padding:1px 8px;background:#e3f4e6;color:#17602a;font-weight:600}
-.badge.more{background:#f1f3f6;color:#48525f}
-.err{color:#b42318}
+.opt .sub{font-size:13px;color:var(--muted);margin-top:3px;display:flex;gap:8px;flex-wrap:wrap}
+.badge{font-size:12px;border-radius:20px;padding:1px 8px;background:var(--good);color:var(--good-ink);font-weight:600}
+.badge.more{background:var(--soft);color:var(--text2)}
+.err{color:var(--red-ink)}
 #edit{margin:12px 0 14px}
 #edit[hidden]{display:none}
 #edit .row{gap:8px}
@@ -89,37 +104,37 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:#6a7482;ma
 #edit .tools{margin-top:0}
 #edit .tools button{flex:1 1 auto}
 #edit [hidden]{display:none}
-.keep{margin-top:14px;padding-top:14px;border-top:1px solid #d5dae1}
+.keep{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 .tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .tools button{font-size:13px;padding:4px 9px;min-height:30px}
 .actions{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .actions button{flex:1}
-a#gmaps{display:block;text-align:center;text-decoration:none;background:#17602a;color:#fff;border-radius:8px;padding:9px;font-weight:600;margin-top:10px}
-a#gmaps.off{background:#c5ccd6;pointer-events:none}
-#gnote{font-size:12.5px;color:#6a7482;margin:6px 0 0}
+a#gmaps{display:block;text-align:center;text-decoration:none;background:var(--green);color:#fff;border-radius:8px;padding:9px;font-weight:600;margin-top:10px}
+a#gmaps.off{background:var(--off);pointer-events:none}
+#gnote{font-size:12.5px;color:var(--muted);margin:6px 0 0}
 .mk{width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;background:#1c2430}
 .mk.via{width:24px;height:24px;font-size:12px;margin:2px}
 dialog{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;color:inherit;background:rgba(20,26,34,.5);align-items:flex-end;justify-content:center}
 dialog[open]{display:flex}
 dialog::backdrop{background:none}
-#dlg .box,#help .box,#send .box{background:#fff;width:100%;max-width:520px;max-height:86vh;overflow-y:auto;border-radius:14px 14px 0 0;padding:14px}
+#dlg .box,#help .box,#send .box{background:var(--surface);width:100%;max-width:520px;max-height:86vh;overflow-y:auto;border-radius:14px 14px 0 0;padding:14px}
 @media(min-width:820px){dialog{align-items:center}#dlg .box,#help .box,#send .box{border-radius:14px}}
 #btnSend{width:100%;margin-top:6px}
 #btnSend:disabled{opacity:.5}
-.dest{display:block;width:100%;text-align:left;margin:0 0 6px;padding:9px 11px;text-decoration:none;color:inherit;border:1px solid #c5ccd6;border-radius:8px;background:#fff;cursor:pointer}
+.dest{display:block;width:100%;text-align:left;margin:0 0 6px;padding:9px 11px;text-decoration:none;color:inherit;border:1px solid var(--edge);border-radius:8px;background:var(--surface);cursor:pointer}
 .dest[hidden]{display:none}
 .dest b{display:block}
-.dest small{color:#5b6675}
-.destnote{font-size:13px;color:#5b6675;margin:0 0 8px}
-#send h2:first-of-type{margin-top:4px}
+.dest small{color:var(--muted)}
+.destnote{font-size:13px;color:var(--muted);margin:0 0 8px}
+#send .box>h2:first-of-type{margin-top:4px}
 #helpList{margin:6px 0 10px;padding-left:22px}
 #helpList li{margin-bottom:8px}
-#helpNote{font-size:13px;color:#5b6675;margin:0}
-select{font:inherit;color:inherit;border:1px solid #8a93a0;background:#fff;border-radius:8px;padding:6px 8px;min-height:36px}
+#helpNote{font-size:13px;color:var(--muted);margin:0}
+select{font:inherit;color:inherit;border:1px solid var(--field);background:var(--surface);border-radius:8px;padding:6px 8px;min-height:36px}
 .foot{margin-top:14px}
-.saved{border:1px solid #d5dae1;border-radius:10px;padding:8px 10px;margin-bottom:6px}
+.saved{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px}
 .saved b{display:block}
-.saved small{color:#5b6675}
+.saved small{color:var(--muted)}
 textarea{min-height:70px;font-size:12.5px;font-family:ui-monospace,Menlo,Consolas,monospace}
 .leaflet-container{font:inherit}
 /* Finger-sized controls. Markers keep their size; only the area that takes the touch grows. */
@@ -138,10 +153,11 @@ a#gmaps{display:flex;align-items:center;justify-content:center}
 </style>
 </head>
 <body>
-<div id="app">
+<main id="app">
+  <h1 class="vh">Whichway</h1>
   <div id="map" role="application" data-i18n-aria="map_aria"></div>
   <div id="grip" role="separator" tabindex="0" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" data-i18n-aria="grip_aria"><span class="sw" id="gripSw"></span><span id="gripText"></span></div>
-  <aside id="panel">
+  <div id="panel">
     <div class="row">
       <button id="btnPlans" style="flex:1" data-i18n="savedJourneys"></button>
       <button id="btnNew" style="flex:1" data-i18n="newJourney"></button>
@@ -171,14 +187,14 @@ a#gmaps{display:flex;align-items:center;justify-content:center}
       <button id="btnSave" class="primary" data-i18n="save"></button>
     </div>
     <div class="row foot"><button id="btnHelp" style="flex:1" data-i18n="help"></button><select id="selLang" data-i18n-aria="lang_aria"></select></div>
-  </aside>
-</div>
+  </div>
+</main>
 <div id="toast" aria-hidden="true"></div>
 <div id="say" role="status" aria-live="polite"></div>
 
 <dialog id="dlg" aria-labelledby="dlgTitle">
   <div class="box">
-    <div class="row"><b id="dlgTitle" style="flex:1;font-size:17px" data-i18n="savedJourneys"></b><button id="dlgClose" data-i18n="close"></button></div>
+    <div class="row"><h2 class="title" id="dlgTitle" data-i18n="savedJourneys"></h2><button id="dlgClose" data-i18n="close"></button></div>
     <div id="savedList"></div>
     <h2 data-i18n="moveHead"></h2>
     <div class="row"><button id="btnCopy" style="flex:1" data-i18n="copyBtn"></button></div>
@@ -189,7 +205,7 @@ a#gmaps{display:flex;align-items:center;justify-content:center}
 
 <dialog id="send" aria-labelledby="sendTitle">
   <div class="box">
-    <div class="row"><b id="sendTitle" style="flex:1;font-size:17px" data-i18n="send_title"></b><button id="sendClose" data-i18n="close"></button></div>
+    <div class="row"><h2 class="title" id="sendTitle" data-i18n="send_title"></h2><button id="sendClose" data-i18n="close"></button></div>
     <h2 data-i18n="grp_full"></h2>
     <a class="dest" id="toGoogle" target="_blank" rel="noopener"><b>Google Maps</b><small data-i18n="gm_note"></small></a>
     <a class="dest" id="toHere" target="_blank" rel="noopener"><b>HERE WeGo</b><small data-i18n="here_note"></small></a>
@@ -202,7 +218,7 @@ a#gmaps{display:flex;align-items:center;justify-content:center}
 
 <dialog id="help" aria-labelledby="helpTitle">
   <div class="box">
-    <div class="row"><b id="helpTitle" style="flex:1;font-size:17px" data-i18n="h_title"></b><button id="helpClose" data-i18n="close"></button></div>
+    <div class="row"><h2 class="title" id="helpTitle" data-i18n="h_title"></h2><button id="helpClose" data-i18n="close"></button></div>
     <ol id="helpList"></ol>
     <p id="helpNote" data-i18n="h_note"></p>
     <div id="supp" hidden>
@@ -211,13 +227,13 @@ a#gmaps{display:flex;align-items:center;justify-content:center}
       <div id="suppList"></div>
     </div>
     <h3 data-i18n="ack_head" style="font-size:15px;margin:14px 0 4px"></h3>
-    <ul id="ackList" style="margin:0 0 8px;padding-left:20px;font-size:13px;color:#3d4653"></ul>
+    <ul id="ackList" style="margin:0 0 8px;padding-left:20px;font-size:13px;color:var(--text2)"></ul>
     <p style="font-size:13px;margin:0 0 6px"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">openstreetmap.org/copyright</a> · <a href="https://newbroman.github.io/route-planner/privacy.html" target="_blank" rel="noopener" data-i18n="privacy"></a> · <a href="https://newbroman.github.io/route-planner/terms.html" target="_blank" rel="noopener" data-i18n="terms"></a></p>
-    <p id="appVer" style="font-size:12px;color:#5b6675;margin:8px 0 0"></p>
+    <p id="appVer" style="font-size:12px;color:var(--muted);margin:8px 0 0"></p>
   </div>
 </dialog>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="android/vendor/leaflet/leaflet.js"></script>
 <script>
 'use strict';
 const ROUTERS=['https://router.project-osrm.org/route/v1/driving/','https://routing.openstreetmap.de/routed-car/route/v1/driving/'];
@@ -280,7 +296,7 @@ const settings=Object.assign({unit:MILE_REGIONS.includes(guessRegion().toUpperCa
 function saveSettings(){store.set(LS_SET,JSON.stringify(settings))}
 
 /* ---------- languages (wording is generated from tools/strings.py) ---------- */
-const APP_VERSION='0.7.0'; // keep in step with versionName in android/app/build.gradle.kts
+const APP_VERSION='0.8.0'; // keep in step with versionName in android/app/build.gradle.kts
 /*I18N-START*/
 const LANGS={"en": "English", "fr": "Français", "de": "Deutsch", "es": "Español", "it": "Italiano", "nl": "Nederlands", "pl": "Polski", "pt": "Português"};
 const I18N={

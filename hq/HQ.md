@@ -4,17 +4,17 @@ Start here. Latest handover: [`HANDOVER_2026-12-27.md`](HANDOVER_2026-12-27.md).
 
 ## Now (27 December 2026)
 
-- **Play:** 0.5.1 (code 9) on production and all testing tracks.
+- **Play:** 0.7.0 (code 11) on Internal testing since 27 December. 0.5.1 (code 9) on production, open and closed testing.
+  Supporter products active: Supporter £1.99, Friend £4.99, Patron £9.99.
 - **Website:** `main`, 0.7.0.
-- **Next release:** 0.7.0 (code 11), to Internal testing first. It includes 0.6.0, which Martin checked on the Doogee
-  and which never went to Play by itself. Production needs a separate go-ahead from Martin.
+- **Next release:** 0.7.0 to production, once Martin has tried a payment, the Data safety form lists purchase history, and he
+  gives the go-ahead. It includes 0.6.0, which he checked on the Doogee.
+- **After that:** 0.8.0 (code 12), branch `design/headings-dark`: dark mode, headings for screen readers, map library served
+  from this site. From the December design audit. Needs Martin's yes to merge.
 - **Lead:** a new lead took over on 27 December, in Martin's app project.
 
 ## Tasks
 
-- 0.7.0 (code 11), branch `release/0.7.0`: clearer location button and supporter payments. Martin's go on
-  27 December: merge, Internal testing, create the three products. Still needed before production: the Data safety
-  change and a test purchase from a copy installed by Google Play.
 - CARTO map key: Martin to get one, limited to this website and app. CARTO now asks every user of its maps for a key; an
   app that earns money counts as commercial, free up to 1,000,000 map images a month
   (https://www.carto.com/legal/basemap-terms/). It never goes in the repo or a chat. (27 December)
@@ -35,6 +35,8 @@ Start here. Latest handover: [`HANDOVER_2026-12-27.md`](HANDOVER_2026-12-27.md).
 
 ## Log
 
+- 27 Dec: 0.7.0 merged (pull request 8) and sent to Internal testing, run 52089907575; products created, run 52090304427.
+- 27 Dec: Martin allows records-only changes to be merged without asking. App code, website and Play need his yes each time.
 - 27 Dec: `main` (with pull request 7) merged into `release/0.6.0`. Android build run 52082329409 passed. The page was tried
   in Chromium with stand-in map and routing data: 8 languages at 4 sizes, no overflow, version line right, double-click
   zooms without adding a point, dragging a point with a mouse works. Martin then checked it on the Doogee: all fine.

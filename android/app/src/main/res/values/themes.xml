@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.RoutePlanner" parent="Theme.AppCompat.NoActionBar">
+    <!-- DayNight, so that the page in the WebView is told whether the phone is in light or dark mode. -->
+    <style name="Theme.RoutePlanner" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>

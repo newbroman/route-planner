@@ -4,7 +4,7 @@ A single-page driving route planner (repo name `route-planner`). Set a start and
 
 Live page: https://newbroman.github.io/route-planner/
 
-- Everything is in `index.html` (vanilla JS, Leaflet from cdnjs).
+- Everything is in `index.html` (vanilla JS, Leaflet from `android/vendor/leaflet`, shared with the Android app).
 - Map: OpenStreetMap tiles. Routing: public OSRM servers. Search: Nominatim.
 - Saved journeys are kept in the browser's local storage on each device.
 - Times ignore live traffic.

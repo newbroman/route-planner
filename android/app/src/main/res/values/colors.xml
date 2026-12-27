@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="bg">#16233a</color>
+    <!-- Behind the page while it loads: the page's own --surface, light and dark. -->
+    <color name="surface">#ffffff</color>
 </resources>
