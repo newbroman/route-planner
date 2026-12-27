@@ -1,6 +1,6 @@
 /* Whichway service worker: keeps the app itself available offline.
    Map tiles, routing and place search always go to the network. */
-const VERSION = 'rp-shell-v11';
+const VERSION = 'rp-shell-v12';
 const SHELL = [
   './', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
   'android/vendor/leaflet/leaflet.css', 'android/vendor/leaflet/leaflet.js',

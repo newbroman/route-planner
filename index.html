@@ -14,16 +14,18 @@
 <meta name="apple-mobile-web-app-title" content="Whichway">
 <link rel="stylesheet" href="android/vendor/leaflet/leaflet.css">
 <style>
-/* Every colour of the page is here, light then dark. Route colours are in COLORS; markers and lines on the map stay the same in both. */
-:root{color-scheme:light dark;--ink:#1c2430;--text2:#48525f;--muted:#5b6675;--surface:#fff;--page:#f4f5f7;--soft:#f1f3f6;--line:#d5dae1;--edge:#c5ccd6;--field:#8a93a0;--map:#dde3ea;
+/* Every colour of the page is here, light then dark. Route colours are in COLORS; markers and lines on the map stay the same in both.
+   The map is always a daylight map, so #map and #toast (the message shown over it) keep the light colours in dark mode too: their
+   rules beat the dark :root by being ids. */
+:root{color-scheme:light dark}
+#map,#toast{color-scheme:light;color:var(--ink)}
+:root,#map,#toast{--ink:#1c2430;--text2:#48525f;--muted:#5b6675;--surface:#fff;--page:#f4f5f7;--soft:#f1f3f6;--line:#d5dae1;--edge:#c5ccd6;--field:#8a93a0;--map:#dde3ea;
 --blue:#1f4fd8;--blue2:#1a43b8;--link:#1f4fd8;--red:#b42318;--red-ink:#b42318;--green:#17602a;--off:#c5ccd6;--good:#e3f4e6;--good-ink:#17602a;--note:#fff4d6;--note-ink:#5c4400;--ring:transparent}
 @media (prefers-color-scheme:dark){
 :root{--ink:#e6ebf5;--text2:#c3ccdc;--muted:#a5b0c5;--surface:#182031;--page:#10151f;--soft:#232d42;--line:#2f3a50;--edge:#46536d;--field:#7d8aa5;--map:#2a3242;
 --blue:#2f5fe6;--blue2:#4a75f0;--link:#8fb0ff;--red:#c4372b;--red-ink:#ff9c91;--green:#1f7a38;--off:#3a465c;--good:#173a26;--good-ink:#9fe0b0;--note:#43360f;--note-ink:#ffe3a0;--ring:#e6ebf5}
 .leaflet-tile-pane{filter:brightness(.8)}
-.leaflet-bar a,.leaflet-bar a.leaflet-disabled,.leaflet-control-layers{background-color:var(--surface);color:var(--ink);border-color:var(--line)}
-.leaflet-bar a:hover,.leaflet-bar a:focus{background-color:var(--soft);color:var(--ink)}
-.leaflet-container .leaflet-control-attribution{background:rgba(24,32,49,.85);color:var(--text2)}
+#map{--map:#2a3242} /* behind the map images while they load */
 }
 a{color:var(--link)}
 .leaflet-container .leaflet-control-attribution a{color:var(--link)}
@@ -296,7 +298,7 @@ const settings=Object.assign({unit:MILE_REGIONS.includes(guessRegion().toUpperCa
 function saveSettings(){store.set(LS_SET,JSON.stringify(settings))}
 
 /* ---------- languages (wording is generated from tools/strings.py) ---------- */
-const APP_VERSION='0.8.1'; // keep in step with versionName in android/app/build.gradle.kts
+const APP_VERSION='0.8.2'; // keep in step with versionName in android/app/build.gradle.kts
 /*I18N-START*/
 const LANGS={"en": "English", "fr": "Français", "de": "Deutsch", "es": "Español", "it": "Italiano", "nl": "Nederlands", "pl": "Polski", "pt": "Português"};
 const I18N={
