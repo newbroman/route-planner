@@ -97,7 +97,7 @@ class MainActivity : AppCompatActivity() {
             cacheMode = WebSettings.LOAD_DEFAULT
             // Map and routing servers ask apps to identify themselves.
             userAgentString = "$userAgentString Whichway/${BuildConfig.VERSION_NAME} " +
-                "(+https://github.com/newbroman/route-planner)"
+                "(${BuildConfig.VERSION_CODE}; +https://github.com/newbroman/route-planner)"
         }
 
         webView.webViewClient = object : WebViewClient() {

@@ -302,8 +302,8 @@ function applyLang(){
   const al=$('ackList');al.textContent='';
   for(const k of ['ack_map','ack_route','ack_search','ack_tiles']){const li=document.createElement('li');li.textContent=t(k);al.appendChild(li)}
   // The Android app puts its version in the User-Agent (MainActivity); the web page uses APP_VERSION.
-  const uv=(navigator.userAgent.match(/Whichway\/([0-9][\w.\-]*)/)||[])[1];
-  $('appVer').textContent='Whichway · '+t('version',uv||APP_VERSION);
+  const uv=navigator.userAgent.match(/Whichway\/([0-9][\w.\-]*)(?: \((\d+);)?/); // name, then the app's version code
+  $('appVer').textContent='Whichway · '+t('version',uv?uv[1]+(uv[2]?' ('+uv[2]+')':''):APP_VERSION);
 }
 // First view: where the user last looked, else a guess at their part of the world from the device time zone.
 function startView(){
