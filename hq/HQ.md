@@ -5,18 +5,23 @@ Start here. Latest handover: [`HANDOVER_2026-12-27.md`](HANDOVER_2026-12-27.md).
 ## Now (27 December 2026)
 
 - **Play:** 0.5.1 (code 9) on production and all testing tracks.
-- **Website:** `main`, 0.6.0.
-- **Next release:** 0.6.0 (code 10), merged 27 December. Martin's phone checks on the Doogee were all fine. Not sent to
-  Play: the track and the go-ahead are Martin's.
+- **Website:** `main`, 0.7.0.
+- **Next release:** 0.7.0 (code 11), to Internal testing first. It includes 0.6.0, which Martin checked on the Doogee
+  and which never went to Play by itself. Production needs a separate go-ahead from Martin.
 - **Lead:** a new lead took over on 27 December, in Martin's app project.
 
 ## Tasks
 
-- CARTO map key: Martin to get one, limited to this website and app. It never goes in the repo or a chat. (27 December)
+- 0.7.0 (code 11), branch `release/0.7.0`: clearer location button and supporter payments. Martin's go on
+  27 December: merge, Internal testing, create the three products. Still needed before production: the Data safety
+  change and a test purchase from a copy installed by Google Play.
+- CARTO map key: Martin to get one, limited to this website and app. CARTO now asks every user of its maps for a key; an
+  app that earns money counts as commercial, free up to 1,000,000 map images a month
+  (https://www.carto.com/legal/basemap-terms/). It never goes in the repo or a chat. (27 December)
 
 ## Decided by Martin, 27 December 2026
 
-- Add supporter payments (replaces the choice of 21 December). Names and prices still to be agreed.
+- Add supporter payments (replaces the choice of 21 December). Supporter £1.99, Friend £4.99, Patron £9.99.
 - Draw a clearer location button.
 - Promo videos stay up, although they show the old layout.
 - No screen reader claim in the release notes until someone has tried one.

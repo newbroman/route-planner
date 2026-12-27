@@ -1,0 +1,5 @@
+[
+  {"id": "supporter_small", "name": "Supporter", "gbp": "1.99", "description": "A one-off thank-you to Whichway. It unlocks nothing."},
+  {"id": "supporter_medium", "name": "Friend", "gbp": "4.99", "description": "A bigger one-off thank-you to Whichway. It unlocks nothing."},
+  {"id": "supporter_large", "name": "Patron", "gbp": "9.99", "description": "The biggest one-off thank-you to Whichway. It unlocks nothing."}
+]

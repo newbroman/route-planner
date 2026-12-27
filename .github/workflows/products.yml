@@ -1,0 +1,28 @@
+# Creates the supporter products (store/products.json) on Google Play. Start it by hand only, with Martin's go-ahead.
+# Leave "apply" unticked to see the prices without changing anything. A product Play already has is never changed.
+# Play accepts products only once a build with billing has been uploaded to a track.
+# Secret: PLAY_SERVICE_ACCOUNT_JSON. Shares the "release" concurrency group so it never overlaps a release.
+name: Supporter products
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Create the products (untick to only show the prices)
+        type: boolean
+        default: false
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  products:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Supporter products
+        env:
+          PLAY_KEY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          [ -n "$PLAY_KEY" ] || { echo "::error::PLAY_SERVICE_ACCOUNT_JSON is not set"; exit 1; }
+          pip install --quiet google-auth requests
+          python3 tools/play_products.py io.github.newbroman.whichway store/products.json ${{ inputs.apply && '--apply' || '' }}
