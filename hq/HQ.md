@@ -4,11 +4,14 @@ Start here. Latest handover: [`HANDOVER_2026-12-27.md`](HANDOVER_2026-12-27.md).
 
 ## Now (27 December 2026)
 
-- **Play:** 0.7.0 (code 11) in production and on Internal testing since 27 December. 0.5.1 (code 9) on open and closed testing.
+- **Play:** 0.7.0 (code 11) in production since 27 December. 0.8.1 (code 13) on Internal testing since 27 December. 0.5.1 (code 9) on open and closed testing.
   Supporter products active: Supporter £1.99, Friend £4.99, Patron £9.99.
-- **Website:** `main`, 0.8.0 (code 12): dark mode, headings for screen readers, map library served from this site.
-- **Next release:** 0.8.1 (code 13, dark mode and the CARTO key) to Play, on Martin's go-ahead.
-- **Not tested:** a supporter payment; dark mode on a phone; any screen reader.
+- **Website:** `main`, 0.8.1 (code 13): dark mode, headings for screen readers, the CARTO map style with its key. Published by
+  `pages.yml` (Website). If "pages build and deployment" also runs after a merge, the Pages source is still set to a branch:
+  that copy has no key and hides the CARTO style. Set the source to "GitHub Actions" and run Website again.
+- **Next release:** promote 0.8.1 from Internal testing to production, on Martin's go-ahead.
+- **Not tested:** a supporter payment (27 December: Martin saw no Supporter section on the phone; cause not known yet, the
+  three products are active on Play); dark mode and the CARTO style on a phone; any screen reader.
 - **With Google:** the location permissions declaration, sent 27 December. Play's deadline is 28 January 2027. If the app
   targets Android 17 (API 37), a one-time precise location must use Android's own location button.
 - **To check in the Console:** whether the new phone screenshots (`store/phone-*.png`) were ever uploaded. `listing.yml` sends
@@ -18,8 +21,7 @@ Start here. Latest handover: [`HANDOVER_2026-12-27.md`](HANDOVER_2026-12-27.md).
 ## Tasks
 
 - CARTO map key: Martin has one, limited to this website and the app, kept in KeePassXC and as the GitHub secret
-  `CARTO_API_KEY` (27 December). `tools/add-carto-key.sh` puts it into the published page, never into the repo. The website
-  needs Settings > Pages > Source set to "GitHub Actions" before this is merged, because `pages.yml` then publishes the site.
+  `CARTO_API_KEY` (27 December). `tools/add-carto-key.sh` puts it into the published copies, never into the repo.
   Free up to 1,000,000 map images a month, commercial use included (https://www.carto.com/legal/basemap-terms/).
 
 ## Decided by Martin, 27 December 2026
@@ -38,6 +40,7 @@ Start here. Latest handover: [`HANDOVER_2026-12-27.md`](HANDOVER_2026-12-27.md).
 
 ## Log
 
+- 27 Dec: 0.8.1 merged (pull request 11) and sent to Internal testing, run 52148028939. CARTO map images seen on the live site.
 - 27 Dec: 0.8.0 merged (pull request 9), website only. 0.7.0 promoted to production, run 52108282211, and published the same
   day. Data safety form updated with purchase history. Location permissions declaration sent.
 - 27 Dec: 0.7.0 merged (pull request 8) and sent to Internal testing, run 52089907575; products created, run 52090304427.
