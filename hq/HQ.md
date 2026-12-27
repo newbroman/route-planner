@@ -5,9 +5,21 @@ Start here. Latest handover: [`HANDOVER_2026-12-27.md`](HANDOVER_2026-12-27.md).
 ## Now (27 December 2026)
 
 - **Play:** 0.5.1 (code 9) on production and all testing tracks.
-- **Website:** `main`, with the new phone layout, still labelled 0.5.1.
-- **Next release:** 0.6.0 (code 10) in pull request 6, not merged. Waiting for Martin's phone checks, then his go.
-- **Lead:** none active. The local lead of 26 December has handed over.
+- **Website:** `main`, 0.6.0.
+- **Next release:** 0.6.0 (code 10), merged 27 December. Martin's phone checks on the Doogee were all fine. Not sent to
+  Play: the track and the go-ahead are Martin's.
+- **Lead:** a new lead took over on 27 December, in Martin's app project.
+
+## Tasks
+
+- CARTO map key: Martin to get one, limited to this website and app. It never goes in the repo or a chat. (27 December)
+
+## Decided by Martin, 27 December 2026
+
+- Add supporter payments (replaces the choice of 21 December). Names and prices still to be agreed.
+- Draw a clearer location button.
+- Promo videos stay up, although they show the old layout.
+- No screen reader claim in the release notes until someone has tried one.
 
 ## Records
 
@@ -18,6 +30,9 @@ Start here. Latest handover: [`HANDOVER_2026-12-27.md`](HANDOVER_2026-12-27.md).
 
 ## Log
 
+- 27 Dec: `main` (with pull request 7) merged into `release/0.6.0`. Android build run 52082329409 passed. The page was tried
+  in Chromium with stand-in map and routing data: 8 languages at 4 sizes, no overflow, version line right, double-click
+  zooms without adding a point, dragging a point with a mouse works. Martin then checked it on the Doogee: all fine.
 - 27 Dec: pull request 7 merged by the coordinator: version line in the help. Handover written.
 - 26 Dec: pull request 5 merged: phone layout, accessibility, fault fixes. Pull request 6 opened for 0.6.0.
 - 23 Dec: 0.5.1 promoted to closed and open testing. Listing text sent to Play in 13 locales, with the title
