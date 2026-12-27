@@ -20,4 +20,5 @@ if grep -q "$LIB" "$OUT/index.html"; then
   echo "sync-assets: a website link survived the rewrite" >&2
   exit 1
 fi
+../tools/add-carto-key.sh "$OUT/index.html"   # CARTO_API_KEY, set in build.yml
 echo "sync-assets: copied web app into $OUT"

@@ -296,7 +296,7 @@ const settings=Object.assign({unit:MILE_REGIONS.includes(guessRegion().toUpperCa
 function saveSettings(){store.set(LS_SET,JSON.stringify(settings))}
 
 /* ---------- languages (wording is generated from tools/strings.py) ---------- */
-const APP_VERSION='0.8.0'; // keep in step with versionName in android/app/build.gradle.kts
+const APP_VERSION='0.8.1'; // keep in step with versionName in android/app/build.gradle.kts
 /*I18N-START*/
 const LANGS={"en": "English", "fr": "Français", "de": "Deutsch", "es": "Español", "it": "Italiano", "nl": "Nederlands", "pl": "Polski", "pt": "Português"};
 const I18N={
@@ -351,9 +351,14 @@ map.on('moveend',()=>{const c=map.getCenter();settings.view={lat:+c.lat.toFixed(
 map.attributionControl.setPrefix(false);
 const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,
   attribution:'&copy; OpenStreetMap contributors, routing by OSRM'}).addTo(map);
-const carto=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:20,subdomains:'abcd',
-  attribution:'&copy; OpenStreetMap contributors, &copy; CARTO, routing by OSRM'});
-L.control.layers({'OpenStreetMap':osm,'CARTO Voyager':carto},null,{position:'topright'}).addTo(map);
+// CARTO's tiles need a key, which tools/add-carto-key.sh puts into the published copies (website and app), never here.
+// It only works from those two. Without one, CARTO draws "API KEY REQUIRED" on every tile, so leave the style out.
+const CARTO_KEY='__CARTO_KEY__';
+if(!CARTO_KEY.startsWith('__')){
+  const carto=L.tileLayer('https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key='+CARTO_KEY,{maxZoom:20,
+    attribution:'&copy; OpenStreetMap contributors, &copy; CARTO, routing by OSRM'});
+  L.control.layers({'OpenStreetMap':osm,'CARTO Voyager':carto},null,{position:'topright'}).addTo(map);
+}
 const lineLayer=L.layerGroup().addTo(map), markerLayer=L.layerGroup().addTo(map);
 window.addEventListener('resize',()=>{map.invalidateSize();if(fitLater&&$('map').offsetParent) fit()});
 

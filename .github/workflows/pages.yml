@@ -1,0 +1,44 @@
+# Publishes the website, https://newbroman.github.io/route-planner/, on every push to main.
+# It serves the same files as the repo, with the CARTO map key put into index.html on the way.
+# Needs Settings > Pages > Build and deployment > Source set to "GitHub Actions" (Martin, once).
+#
+# Secret: CARTO_API_KEY (tools/add-carto-key.sh). Without it the site still works, without the CARTO map style.
+name: Website
+on:
+  push:
+    branches: [main]
+    paths-ignore:   # record-only changes
+      - 'hq/**'
+      - '**/*.md'
+      - 'docs/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Put the site together
+        env:
+          CARTO_API_KEY: ${{ secrets.CARTO_API_KEY }}
+        run: |
+          mkdir "$RUNNER_TEMP/site"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/site" --exclude='.*'
+          tools/add-carto-key.sh "$RUNNER_TEMP/site/index.html"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/site
+      - id: deployment
+        uses: actions/deploy-pages@v4
