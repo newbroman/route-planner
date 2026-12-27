@@ -36,6 +36,7 @@ import java.io.File
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
+    private lateinit var supporter: Supporter
 
     // The page's "Use my current location" button. Android asks the user the first time.
     private var geoOrigin: String? = null
@@ -134,6 +135,12 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        supporter = Supporter(this) { result ->
+            runOnUiThread {
+                if (!isDestroyed) webView.evaluateJavascript("window.supportChanged&&supportChanged('$result')", null)
+            }
+        }
+
         // The page calls WhichwayNative.shareGpx(...) for "Send to another app".
         // Only the bundled page ever loads in this WebView; other links open outside it.
         webView.addJavascriptInterface(Bridge(), "WhichwayNative")
@@ -149,6 +156,15 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // Every return to the app also picks up payments that finished while it was away.
+    override fun onStart() {
+        super.onStart(); supporter.start()
+    }
+
+    override fun onDestroy() {
+        supporter.end(); super.onDestroy()
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState); webView.saveState(outState)
     }
@@ -158,6 +174,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     private inner class Bridge {
+        /** What the page needs to draw the supporter section, as JSON. */
+        @JavascriptInterface
+        fun supportState(): String = supporter.state()
+
+        @JavascriptInterface
+        fun buySupport(id: String) = runOnUiThread { supporter.buy(this@MainActivity, id) }
+
         /** Writes the route to a GPX file and offers it to the phone's navigation apps. */
         @JavascriptInterface
         fun shareGpx(fileName: String, xml: String) {

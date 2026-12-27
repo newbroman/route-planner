@@ -12,7 +12,12 @@ Start here. Latest handover: [`HANDOVER_2026-12-27.md`](HANDOVER_2026-12-27.md).
 
 ## Tasks
 
-- CARTO map key: Martin to get one, limited to this website and app. It never goes in the repo or a chat. (27 December)
+- 0.7.0 (code 11), branch `release/0.7.0`: clearer location button and supporter payments. Needs Martin's merge, then the
+  three products in Play, the Data safety change, and a test purchase from a copy installed by Google Play.
+  Merging puts the new privacy text live.
+- CARTO map key: Martin to get one, limited to this website and app. CARTO now asks every user of its maps for a key; an
+  app that earns money counts as commercial, free up to 1,000,000 map images a month
+  (https://www.carto.com/legal/basemap-terms/). It never goes in the repo or a chat. (27 December)
 
 ## Decided by Martin, 27 December 2026
 

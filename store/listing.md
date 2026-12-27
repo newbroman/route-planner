@@ -46,4 +46,6 @@ Good to know: journey times do not include live traffic. Maps and routing need a
 - Terms of use: https://newbroman.github.io/route-planner/terms.html (drafted 9 Dec 2026, not reviewed by a lawyer)
 - No ads. No advertising ID. No sign-in. Target audience 18 and over.
 - Not a government, financial or health app.
+- From 0.7.0, to change before that version is released: in-app purchases yes; Data safety adds Purchase history (collected, not shared, optional, app functionality), as Forest Toolkit.
+- In-app products, to create once a build with billing is on Play: `supporter_small`, `supporter_medium`, `supporter_large`. One-time, consumed, unlock nothing. Suggested, not yet agreed by Martin: Supporter £1.99, Friend £4.99, Patron £9.99.
 - Data safety: App activity (in-app search history, other user-generated content) collected and shared, required, for app functionality, encrypted in transit. No account creation.

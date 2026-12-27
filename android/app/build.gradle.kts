@@ -20,8 +20,8 @@ android {
         applicationId = "io.github.newbroman.whichway"
         minSdk = 24
         targetSdk = 36
-        versionCode = 10
-        versionName = "0.6.0"
+        versionCode = 11
+        versionName = "0.7.0"
     }
 
     signingConfigs {
@@ -73,4 +73,6 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.7.1")
     implementation("androidx.webkit:webkit:1.14.0")
     implementation("androidx.activity:activity-ktx:1.10.1")
+    // Optional supporter payments (Supporter.kt), the same version as Forest Toolkit.
+    implementation("com.android.billingclient:billing:8.3.0")
 }

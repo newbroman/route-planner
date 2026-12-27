@@ -24,10 +24,10 @@ section { background:var(--surface); border:1px solid var(--line); border-radius
 <body>
 <main>
 <h1>Whichway: privacy policy</h1>
-<p class="muted">Last updated 10 December 2026</p>
+<p class="muted">Last updated 27 December 2026</p>
 
 <section>
-<p><strong>In short:</strong> Whichway has no accounts, no adverts and no tracking. The developer receives nothing about you. Your saved journeys stay on your device. To draw the map, find places and work out routes, the app has to ask public map servers, so the places you search for and the points on your routes are sent to those servers. Your device's location is used only if you press the button that sets your start or destination to where you are.</p>
+<p><strong>In short:</strong> Whichway has no accounts, no adverts and no tracking. The developer receives nothing about you, apart from Google Play's record of a supporter payment if you choose to make one. Your saved journeys stay on your device. To draw the map, find places and work out routes, the app has to ask public map servers, so the places you search for and the points on your routes are sent to those servers. Your device's location is used only if you press the button that sets your start or destination to where you are.</p>
 </section>
 
 <h2>Who this is from</h2>
@@ -39,7 +39,7 @@ section { background:var(--surface); border:1px solid var(--line); border-radius
 <li>the journey you are working on: its name, start, destination, and the points you add to each route;</li>
 <li>journeys you save by name.</li>
 </ul>
-<p>Nothing here is sent to the developer, and there is no cloud copy. The Android app uses two permissions: internet access, and location. Location is asked for only when you first press the "Use my current location" button, and you can refuse it and still use everything else.</p>
+<p>Nothing here is sent to the developer, and there is no cloud copy. The Android app uses internet access, location, and the permissions that Google Play's billing library needs for the optional supporter payments. Location is asked for only when you first press the "Use my current location" button, and you can refuse it and still use everything else.</p>
 
 <h2>What is sent over the internet, and to whom</h2>
 <p>Whichway cannot show a map or work out a route by itself. When you use it, it sends requests to these services:</p>
@@ -52,13 +52,17 @@ section { background:var(--surface); border:1px solid var(--line); border-radius
 <p>The web page version is hosted by GitHub Pages and loads its map library from the cdnjs network, so GitHub and Cloudflare see your IP address when the page loads.</p>
 
 <h2>Your current location</h2>
-<p>Whichway reads your device's location only at the moment you press the "Use my current location" button (◎) beside the start or destination box. It does not follow your position, and it does not read it in the background. The position it gets is used as that start or destination, so from then on it is treated like any other point on your route: it is stored on your device with the journey, sent to the routing service to work out routes, and sent to the place search service to find its name. The developer never receives it. If you do not press the button, your location is never read.</p>
+<p>Whichway reads your device's location only at the moment you press the "Use my current location" button (the target symbol) beside the start or destination box. It does not follow your position, and it does not read it in the background. The position it gets is used as that start or destination, so from then on it is treated like any other point on your route: it is stored on your device with the journey, sent to the routing service to work out routes, and sent to the place search service to find its name. The developer never receives it. If you do not press the button, your location is never read.</p>
 
 <h2>Opening a route in Google Maps</h2>
 <p>If you press "Open selected route in Google Maps", the start, destination and up to nine points of that route are passed to Google Maps on your device. What Google does with them is covered by Google's own policy. Nothing is passed until you press that button.</p>
 
 <h2>Sending a route to another app</h2>
 <p>"Send to another app" works the same way. If you choose HERE WeGo, the start, destination and points of that route are passed to HERE WeGo. If you choose a GPX file, the app writes the route to a file and gives it to the app you pick, or saves it to your downloads on the web version. "Copy the points as a list" puts them on your clipboard. Nothing leaves until you choose one of these.</p>
+
+<h2>Supporter payments</h2>
+<p>Whichway is free. If you installed the Android app from Google Play, you can choose to make a one-off supporter payment as a thank-you; it unlocks nothing. Google Play takes the payment under its own terms, and Whichway never sees your payment details. The app remembers on your device that you made one, so that it can thank you.</p>
+<p>Google Play keeps a record of the purchase under <a href="https://policies.google.com/privacy">Google's privacy policy</a>. The developer can see in Google Play Console that a purchase was made, and uses this only to handle refunds. It is not used for advertising or tracking. The web page version has no payments.</p>
 
 <h2>What Whichway does not do</h2>
 <ul>
@@ -69,7 +73,7 @@ section { background:var(--surface); border:1px solid var(--line); border-radius
 </ul>
 
 <h2>Deleting your information</h2>
-<p>Delete a saved journey from the "Saved journeys" list in the app. Clearing the app's storage, or uninstalling it, removes everything. On the web version, clearing the site's data in your browser does the same. The developer holds nothing about you to delete.</p>
+<p>Delete a saved journey from the "Saved journeys" list in the app. Clearing the app's storage, or uninstalling it, removes everything. On the web version, clearing the site's data in your browser does the same. Apart from Google Play's record of any supporter payment, the developer holds nothing about you to delete.</p>
 
 <h2>Children</h2>
 <p>Whichway is a tool for planning car journeys and is not aimed at children.</p>
