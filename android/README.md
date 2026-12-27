@@ -60,5 +60,5 @@ cd ~/projects/route-planner/android && ANDROID_HOME=~/Android/Sdk ./gradlew :app
 
 ## Not yet done
 
-- Never run on a real device: built and inspected only. Check first launch, the keyboard not covering the search boxes, rotation, the back button, and the Google Maps hand-off.
-- No splash screen, no "locate me" (would need the location permission).
+- Opened on a Doogee V31GT (Android 13) on 26 December 2026: it starts, draws the map and takes taps. Still to check on a phone: the keyboard not covering the search boxes, rotation, the back button, the location button, GPX sharing, and sending to Google Maps and HERE.
+- No splash screen.
