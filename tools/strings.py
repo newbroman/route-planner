@@ -533,6 +533,10 @@ _ADD5 = dict(
   privacy="Política de privacidade", terms="Termos de utilização", version="Versão {0}"),
 )
 for _l, _d in _ADD5.items(): S[_l].update(_d)
+# the link the route servers ask for, https://www.openstreetmap.org/fixthemap
+for _l, _t in dict(en="Fix the map", fr="Corriger la carte", de="Karte verbessern", es="Corregir el mapa",
+                   it="Correggi la mappa", nl="Kaart verbeteren", pl="Popraw mapę", pt="Corrigir o mapa").items():
+    S[_l]["fixMap"] = _t
 
 # Keyboard and screen-reader wording.
 _ADD6 = dict(

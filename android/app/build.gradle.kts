@@ -20,8 +20,8 @@ android {
         applicationId = "io.github.newbroman.whichway"
         minSdk = 24
         targetSdk = 36
-        versionCode = 13
-        versionName = "0.8.1"
+        versionCode = 15
+        versionName = "0.8.3"
     }
 
     signingConfigs {
